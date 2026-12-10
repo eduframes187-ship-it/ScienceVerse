@@ -198,14 +198,8 @@ export function TopicPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">
                 <ClipboardCheck className="h-5 w-5 text-[#718C9B]" />
-                <span>Knowledge-Check Quiz</span>
+                <span>Knowledge-Check Practice</span>
               </h2>
-              <Link
-                to="/quizzes"
-                className="text-xs font-semibold text-[#385362] hover:underline dark:text-[#9BB4C2]"
-              >
-                Open Full Quiz Centre →
-              </Link>
             </div>
 
             <div className="mt-4 space-y-4">

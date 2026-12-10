@@ -54,8 +54,8 @@ export function SmartRevisionPage() {
           Flashcards, Mistake Tracking & Spaced Repetition
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#464D53] dark:text-[#C5BFB3]">
-          Review active-recall flashcards with spaced repetition intervals, revisit questions missed in quizzes/Exam
-          Arena, and drill saved questions.
+          Review active-recall flashcards with spaced repetition intervals, revisit tracked mistakes, and drill saved
+          questions.
         </p>
       </div>
 

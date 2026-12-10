@@ -107,7 +107,7 @@ export interface SearchEntry {
   title: string;
   subtitle: string;
   subject: SubjectId | 'interdisciplinary';
-  kind: 'Topic' | 'Category' | 'Tool' | 'Resource' | '3D Model' | 'Pathway' | 'Experiment' | 'Quiz';
+  kind: 'Topic' | 'Category' | 'Tool' | 'Resource' | '3D Model' | 'Pathway' | 'Experiment';
   route: string;
   keywords: string;
 }

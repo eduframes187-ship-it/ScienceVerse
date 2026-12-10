@@ -24,12 +24,6 @@ const PassportPage = lazy(() =>
 const Explorer3DPage = lazy(() =>
   import('./visualisations/Explorer3DPage').then((m) => ({ default: m.Explorer3DPage })),
 );
-const QuizCentrePage = lazy(() =>
-  import('./quizzes/QuizCentrePage').then((m) => ({ default: m.QuizCentrePage })),
-);
-const AssignmentsPage = lazy(() =>
-  import('./assignments/AssignmentsPage').then((m) => ({ default: m.AssignmentsPage })),
-);
 const SmartRevisionPage = lazy(() =>
   import('./revision/SmartRevisionPage').then((m) => ({ default: m.SmartRevisionPage })),
 );
@@ -109,8 +103,6 @@ export function App() {
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/explorer-3d" element={<Explorer3DPage />} />
             <Route path="/passport" element={<PassportPage />} />
-            <Route path="/quizzes" element={<QuizCentrePage />} />
-            <Route path="/assignments" element={<AssignmentsPage />} />
             <Route path="/tools/calculators" element={<CalculatorsDirectoryPage />} />
             <Route path="/labs" element={<VirtualLabsPage />} />
             <Route path="/revision" element={<SmartRevisionPage />} />

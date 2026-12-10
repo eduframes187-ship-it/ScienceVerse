@@ -5,7 +5,6 @@ import {
   Box,
   Calculator,
   CheckCircle2,
-  ClipboardCheck,
   Compass,
   Dna,
   FlaskConical,
@@ -62,7 +61,7 @@ export function HomePage() {
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#C8C3B8] sm:text-lg">
                 Discover Biology, Chemistry and Physics through realistic 3D exhibits, biological pathways, virtual
-                laboratories, scientific calculators, and interactive quizzes.
+                laboratories, scientific calculators, and spaced-repetition revision.
               </p>
 
               {/* Hero Global Search */}
@@ -133,7 +132,7 @@ export function HomePage() {
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="charcoal">
-                Explore 3D Models, Labs &amp; Assessments
+                Explore 3D Models, Labs &amp; Pathways
               </Badge>
               <h2 className="sv-font-display mt-2 text-2xl font-bold tracking-tight text-[#EAE6DC] sm:text-3xl">
                 3D Science Explorer, Virtual Labs &amp; Passport
@@ -388,34 +387,34 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 7. QUIZ CENTRE & SMART REVISION — Soft Stone Band */}
+      {/* 7. CALCULATORS & SMART REVISION — Soft Stone Band */}
       <section className="border-y border-[#C8C3B8] bg-[#D9D2C5] dark:border-[#343D43] dark:bg-[#22272C]">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="flex flex-col justify-between rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-7 dark:border-[#3D464E] dark:bg-[#2A3137]">
             <div>
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E5E2EB] text-[#4B4362] dark:bg-[#332E40] dark:text-[#CFC8E0]">
-                <ClipboardCheck className="h-5 w-5" />
+                <Calculator className="h-5 w-5" />
               </div>
               <h2 className="sv-font-display mt-4 text-xl font-bold text-[#242A30] dark:text-[#EAE6DC]">
-                Interactive Quiz Centre
+                Scientific Calculators &amp; Formula Tools
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#464D53] dark:text-[#C5BFB3]">
-                Multi-format self-assessments, concept diagnostics, numerical drills, and instant explanations across Biology, Chemistry, and Physics.
+                37 verified pure TypeScript calculators with SI-unit derivations, KaTeX equations, and range validation across Biology, Chemistry, and Physics.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link
-                to="/quizzes"
+                to="/tools/calculators"
                 className="inline-flex items-center gap-2 rounded-full border border-[#82799B]/55 bg-[#E5E2EB] px-4 py-2 text-xs font-semibold text-[#352F47] hover:bg-[#DAD5E3] dark:bg-[#332E40] dark:text-[#EAE6DC]"
               >
-                <span>Open Quiz Centre</span>
+                <span>Open Calculators (37)</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/assignments"
-                className="inline-flex items-center gap-2 rounded-full border border-[#C8C3B8] bg-[#E8E4DA] px-4 py-2 text-xs font-semibold text-[#242A30] hover:border-[#718C9B] dark:border-[#49545C] dark:bg-[#242A30] dark:text-[#EAE6DC]"
+                to="/simulations/pathways"
+                className="inline-flex items-center gap-2 rounded-full border border-[#C8C3B8] bg-[#E8E4DA] px-4 py-2 text-xs font-semibold text-[#242A30] hover:border-[#78977D] dark:border-[#49545C] dark:bg-[#242A30] dark:text-[#EAE6DC]"
               >
-                <span>Practice Assignments</span>
+                <span>3D Biology Pathway Atlas</span>
               </Link>
             </div>
           </div>
@@ -492,7 +491,7 @@ export function HomePage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5">
               {[
                 { ver: '3D Science Explorer', label: '19 interactive models & exploded-view annotations' },
-                { ver: 'Quizzes & Assignments', label: 'Multi-format assessments, diagnostics & problem sets' },
+                { ver: 'Scientific Calculators', label: '37 verified SI-unit calculators across Bio, Chem & Physics' },
                 { ver: 'Science Passport', label: 'Completed topics, labs, Daily Discovery & badges' },
                 { ver: '5 Virtual 3D Labs', label: 'Microscope, titration, reactions, DC circuits & 3D optics' },
               ].map((stage) => (

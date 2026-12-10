@@ -119,21 +119,21 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">Assessments &amp; Revision</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">Revision &amp; Study Tools</h3>
             <ul className="mt-3 space-y-2 text-sm text-[#B8B2A6]">
-              <li>
-                <Link to="/quizzes" className="hover:text-[#EAE6DC]">
-                  Quiz Centre
-                </Link>
-              </li>
-              <li>
-                <Link to="/assignments" className="hover:text-[#EAE6DC]">
-                  Practice Assignments
-                </Link>
-              </li>
               <li>
                 <Link to="/revision" className="hover:text-[#EAE6DC]">
                   Smart Revision &amp; Flashcards
+                </Link>
+              </li>
+              <li>
+                <Link to="/passport" className="hover:text-[#EAE6DC]">
+                  Science Passport &amp; Progress
+                </Link>
+              </li>
+              <li>
+                <Link to="/search" className="hover:text-[#EAE6DC]">
+                  Browse Science Index
                 </Link>
               </li>
             </ul>

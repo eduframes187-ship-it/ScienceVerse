@@ -5,7 +5,6 @@ import { FEATURED_TOOLS, RECENT_RESOURCES } from './resources';
 import { ALL_CALCULATORS } from '../calculators';
 import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
 import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
-import { ASSIGNMENTS_CATALOG } from '../assignments/assignmentsData';
 
 export const SEARCH_INDEX: SearchEntry[] = [
   ...TOPICS.map((topic) => ({
@@ -131,15 +130,6 @@ export const SEARCH_INDEX: SearchEntry[] = [
     keywords: 'circuit ammeter voltmeter series parallel switch resistor experiment',
   },
   {
-    id: 'quiz-centre-entry',
-    title: 'SCIENCEVERSE Quiz Centre',
-    subtitle: '6-format interactive quizzes across Biology, Chemistry & Physics',
-    subject: 'interdisciplinary',
-    kind: 'Quiz',
-    route: '/quizzes',
-    keywords: 'quiz mcq true false numerical matching diagram questions test',
-  },
-  {
     id: 'mod-science-passport',
     title: 'Science Passport & Daily Discovery',
     subtitle: 'Completed topics, explored 3D models, experiments, badges & streaks',
@@ -148,24 +138,6 @@ export const SEARCH_INDEX: SearchEntry[] = [
     route: '/passport',
     keywords: 'science passport achievements badges daily discovery challenge streak',
   },
-  {
-    id: 'mod-assignments',
-    title: 'Practice Assignments & Problem Sets',
-    subtitle: 'Guided written practice with marking guidance & local submission tracking',
-    subject: 'interdisciplinary',
-    kind: 'Resource',
-    route: '/assignments',
-    keywords: 'assignments homework practice problem sets guidance submission',
-  },
-  ...ASSIGNMENTS_CATALOG.map((assign) => ({
-    id: `assign-${assign.id}`,
-    title: `Assignment: ${assign.title}`,
-    subtitle: `${assign.difficulty} · ${assign.questions.length} prompts (~${assign.estimatedMinutes} min)`,
-    subject: assign.subject,
-    kind: 'Resource' as const,
-    route: '/assignments',
-    keywords: `${assign.title} ${assign.instructions} assignment practice`,
-  })),
   ...SCIENCE_3D_MODELS.map((model) => ({
     id: `m3d-${model.id}`,
     title: `3D Model: ${model.name}`,

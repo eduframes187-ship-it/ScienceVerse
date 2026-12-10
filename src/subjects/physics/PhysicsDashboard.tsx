@@ -27,8 +27,8 @@ export function PhysicsDashboard() {
           <Link to="/topic/physics/newtons-laws-of-motion" className="block text-[#6A452C] hover:underline dark:text-[#D1A284]">
             Newton’s Laws &amp; Mechanics →
           </Link>
-          <Link to="/quizzes" className="block text-[#6A452C] hover:underline dark:text-[#D1A284]">
-            Physics Diagnostic Questions →
+          <Link to="/simulations/circuits" className="block text-[#6A452C] hover:underline dark:text-[#D1A284]">
+            Interactive DC Circuit Builder →
           </Link>
         </div>
       }

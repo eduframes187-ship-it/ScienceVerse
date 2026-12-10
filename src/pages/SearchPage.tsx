@@ -17,8 +17,7 @@ const KIND_FILTERS: Array<{ id: KindFilter; label: string }> = [
   { id: 'Pathway', label: 'Pathways' },
   { id: 'Experiment', label: 'Experiments' },
   { id: 'Tool', label: 'Calculators & Tools' },
-  { id: 'Resource', label: 'Notes & Timeline' },
-  { id: 'Quiz', label: 'Quizzes' },
+  { id: 'Resource', label: 'Study Resources' },
 ];
 
 const FILTERS: Array<{ id: FilterType; label: string }> = [
