@@ -40,11 +40,11 @@ export function BiologyDashboard() {
               <Badge variant="forest">Animated 3D Pathways</Badge>
             </div>
             <h2 className="sv-font-display mt-3 text-lg font-bold text-[#EAE6DC]">
-              3D Biological Pathway Platform (39 Pathways) →
+              Scientific 3D Biology Pathway Atlas (39 + Showcase = 40) →
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#C8C3B8]">
-              Explore 39 distinct 3D pathways (+ Integrated Respiration): Energy Metabolism, Photosynthesis Z-Scheme,
-              DNA/RNA/Translation, Carbs, Lipids, Amino Acids & Signalling Cascades.
+              Explore 39 canonical pathways + 1 integrated Cellular Respiration showcase: hybrid 3D models, interactive
+              diagrams, stage timelines, and multi-depth explanations.
             </p>
           </Link>
 

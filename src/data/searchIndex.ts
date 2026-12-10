@@ -4,7 +4,7 @@ import { TOPICS } from './topics';
 import { FEATURED_TOOLS, RECENT_RESOURCES } from './resources';
 import { ALL_CALCULATORS } from '../calculators';
 import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
-import { BIOLOGICAL_PATHWAYS } from '../simulations/biologicalPathwaysData';
+import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
 import { ASSIGNMENTS_CATALOG } from '../assignments/assignmentsData';
 
 export const SEARCH_INDEX: SearchEntry[] = [
@@ -175,14 +175,14 @@ export const SEARCH_INDEX: SearchEntry[] = [
     route: `/explorer-3d?model=${model.id}`,
     keywords: `${model.name} ${model.category} ${model.formulaOrSubtitle} ${model.description} 3d model`,
   })),
-  ...BIOLOGICAL_PATHWAYS.map((pw) => ({
+  ...ADVANCED_PATHWAYS.map((pw) => ({
     id: `pw-${pw.id}`,
     title: `Pathway: ${pw.name}`,
-    subtitle: `${pw.location} · ${pw.steps.length} animated stages`,
+    subtitle: `${pw.category} · ${pw.stages.length} stages · ${pw.reactions.length} reactions`,
     subject: 'biology' as const,
     kind: 'Pathway' as const,
     route: '/simulations/pathways',
-    keywords: `${pw.name} ${pw.location} ${pw.overallInput} ${pw.overallOutput} ${pw.summary} pathway`,
+    keywords: `${pw.name} ${pw.category} ${pw.overallEquation} ${pw.enzymes.map((e) => e.name).join(' ')} ${pw.metabolites.map((m) => m.name).join(' ')} pathway`,
   })),
 ];
 
