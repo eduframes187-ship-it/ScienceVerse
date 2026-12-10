@@ -17,10 +17,10 @@ const NAV_LINKS = [
   { to: '/biology', label: 'Biology' },
   { to: '/chemistry', label: 'Chemistry' },
   { to: '/physics', label: 'Physics' },
-  { to: '/explore', label: 'Museum' },
-  { to: '/inside-science', label: 'Scales' },
-  { to: '/concept-universe', label: 'Universe' },
+  { to: '/explorer-3d', label: '3D Explorer' },
   { to: '/labs', label: 'Labs' },
+  { to: '/quizzes', label: 'Quizzes' },
+  { to: '/assignments', label: 'Assignments' },
   { to: '/passport', label: 'Passport' },
 ];
 
@@ -117,11 +117,8 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               </NavLink>
             ))}
             {[
-              { to: '/explorer-3d', label: '3D Science Explorer' },
-              { to: '/timeline', label: 'Science Timeline' },
               { to: '/revision', label: 'Smart Revision' },
               { to: '/tools/calculators', label: 'Calculators' },
-              { to: '/quizzes', label: 'Quiz Centre' },
               { to: '/chemistry/periodic-table', label: 'Periodic Table' },
               { to: '/simulations/pathways', label: '3D Pathways' },
               { to: '/simulations/reactions', label: 'Reaction Simulator' },

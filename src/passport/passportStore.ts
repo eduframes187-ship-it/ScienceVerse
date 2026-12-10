@@ -257,7 +257,7 @@ export const DAILY_DISCOVERIES: DailyDiscoveryItem[] = [
     title: 'Induced Fit in Enzyme Catalysis',
     subject: 'biology',
     fact: 'Enzymes lower the activation energy (Eₐ) barrier without altering the overall thermodynamic ΔG of a biochemical reaction.',
-    exploreRoute: '/explore?model=bio-enzyme-3d',
+    exploreRoute: '/explorer-3d?model=bio-enzyme-3d',
     challengeQuestion: 'How does an enzyme speed up a biochemical reaction inside a cell?',
     options: [
       'By increasing the temperature of the cytosol',
@@ -273,7 +273,7 @@ export const DAILY_DISCOVERIES: DailyDiscoveryItem[] = [
     title: 'Delocalized π Electrons in Benzene',
     subject: 'chemistry',
     fact: 'All six C–C bonds in planar C₆H₆ have equal length (~139 pm)—intermediate between single and double bonds—due to resonance.',
-    exploreRoute: '/explore?model=mol-benzene',
+    exploreRoute: '/explorer-3d?model=mol-benzene',
     challengeQuestion: 'Why do all six carbon–carbon bonds in benzene measure the exact same length?',
     options: [
       'Because benzene has alternating rigid single and double bonds',
@@ -289,7 +289,7 @@ export const DAILY_DISCOVERIES: DailyDiscoveryItem[] = [
     title: 'Perpendicular E & B Fields in Light',
     subject: 'physics',
     fact: 'In vacuum, an electromagnetic wave propagates with oscillating electric (E) and magnetic (B) fields mutually perpendicular to wave velocity (c ≈ 3.0 × 10⁸ m/s).',
-    exploreRoute: '/explore?model=phys-em-wave-3d',
+    exploreRoute: '/explorer-3d?model=phys-em-wave-3d',
     challengeQuestion: 'What is the spatial angle between the electric field E, magnetic field B, and propagation direction in a vacuum EM wave?',
     options: [
       '0° (all parallel)',

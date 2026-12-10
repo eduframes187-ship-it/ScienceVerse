@@ -18,7 +18,7 @@ import {
 import { SUBJECT_META } from '../data/subjects';
 import { TOPICS } from '../data/topics';
 import { FEATURED_TOOLS, RECENT_RESOURCES } from '../data/resources';
-import { BIOLOGICAL_PATHWAYS } from '../simulations/biologicalPathwaysData';
+import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import { Logo } from '../components/Logo';
 import { GlobalSearch } from '../components/GlobalSearch';
@@ -51,7 +51,7 @@ export function HomePage() {
               <div className="mb-5 flex flex-wrap items-center gap-3">
                 <Logo showTagline inverted />
                 <Badge variant="forest">
-                  Interactive Science Museum
+                  Interactive 3D Science Atlas
                 </Badge>
               </div>
 
@@ -133,10 +133,10 @@ export function HomePage() {
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="charcoal">
-                Explore Across Scales, Time &amp; Ideas
+                Explore 3D Models, Labs &amp; Assessments
               </Badge>
               <h2 className="sv-font-display mt-2 text-2xl font-bold tracking-tight text-[#EAE6DC] sm:text-3xl">
-                Museum Exhibits, Scales, Graph &amp; Simulations
+                3D Science Explorer, Virtual Labs &amp; Passport
               </h2>
             </div>
             <Link
@@ -148,35 +148,21 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                title: 'Explore Mode',
-                desc: 'Guided museum tours, 3D annotations & adaptive graphics profiles.',
-                to: '/explore',
+                title: '3D Science Explorer',
+                desc: 'Exploded-view cells, DNA, molecules, orbitals & physics models with Three.js.',
+                to: '/explorer-3d',
                 accent: 'border-[#78977D]/45 hover:border-[#78977D]',
                 tagColor: 'text-[#9BB59F]',
               },
               {
-                title: 'Inside the Science',
-                desc: 'Navigate Organism → Organ → Tissue → Cell → Organelle → Molecule → Atom.',
-                to: '/inside-science',
+                title: 'Virtual Experiment Studio',
+                desc: 'Biology microscope, chemistry titration & DC circuit experiments.',
+                to: '/labs',
                 accent: 'border-[#718C9B]/45 hover:border-[#718C9B]',
                 tagColor: 'text-[#9BB4C2]',
-              },
-              {
-                title: 'Concept Universe',
-                desc: 'Visual knowledge graph linking topics, formulas & pathways.',
-                to: '/concept-universe',
-                accent: 'border-[#82799B]/45 hover:border-[#82799B]',
-                tagColor: 'text-[#B9B0CF]',
-              },
-              {
-                title: 'Science Timeline',
-                desc: 'Interactive milestones from Galileo & Hooke to Watson & Crick.',
-                to: '/timeline',
-                accent: 'border-[#B58261]/45 hover:border-[#B58261]',
-                tagColor: 'text-[#D1A284]',
               },
               {
                 title: 'Science Passport',
@@ -223,7 +209,7 @@ export function HomePage() {
             >
               <div className="flex items-center gap-2 text-[#9BB59F]">
                 <Workflow className="h-4 w-4" />
-                <span className="text-xs font-bold">Biological Pathways ({BIOLOGICAL_PATHWAYS.length})</span>
+                <span className="text-xs font-bold">Biological Pathways ({ADVANCED_PATHWAYS.length})</span>
               </div>
               <p className="mt-1.5 text-xs text-[#B8B2A6]">
                 Play/Pause 3D metabolic stages with NADH, FADH₂ &amp; ATP cofactor tracking.
@@ -425,6 +411,12 @@ export function HomePage() {
                 <span>Open Quiz Centre</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
+              <Link
+                to="/assignments"
+                className="inline-flex items-center gap-2 rounded-full border border-[#C8C3B8] bg-[#E8E4DA] px-4 py-2 text-xs font-semibold text-[#242A30] hover:border-[#718C9B] dark:border-[#49545C] dark:bg-[#242A30] dark:text-[#EAE6DC]"
+              >
+                <span>Practice Assignments</span>
+              </Link>
             </div>
           </div>
 
@@ -499,8 +491,8 @@ export function HomePage() {
 
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5">
               {[
-                { ver: 'Explore & 7 Scales', label: 'Guided 3D museum tours & Organism → Atom scale ladder' },
-                { ver: 'Concept Universe', label: 'Visual graph connecting subjects, pathways & formulas' },
+                { ver: '3D Science Explorer', label: '19 interactive models & exploded-view annotations' },
+                { ver: 'Quizzes & Assignments', label: 'Multi-format assessments, diagnostics & problem sets' },
                 { ver: 'Science Passport', label: 'Completed topics, labs, Daily Discovery & badges' },
                 { ver: '5 Virtual 3D Labs', label: 'Microscope, titration, reactions, DC circuits & 3D optics' },
               ].map((stage) => (

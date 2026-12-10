@@ -25,7 +25,7 @@ import {
   type TitrationIndicatorId,
 } from '../labEngines';
 import { Badge } from '../../components/Badge';
-import { recordExperimentRun } from '../../universe/passportStore';
+import { recordExperimentRun } from '../../passport/passportStore';
 import { cn } from '../../utils/cn';
 
 const TitrationBench3D = lazy(() =>

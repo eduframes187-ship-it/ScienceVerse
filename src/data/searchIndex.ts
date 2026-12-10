@@ -4,9 +4,8 @@ import { TOPICS } from './topics';
 import { FEATURED_TOOLS, RECENT_RESOURCES } from './resources';
 import { ALL_CALCULATORS } from '../calculators';
 import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
-import { BIOLOGICAL_PATHWAYS } from '../simulations/biologicalPathwaysData';
-import { SCIENTIFIC_SCALES } from '../universe/scaleHierarchy';
-import { SCIENCE_TIMELINE } from '../universe/timelineData';
+import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
+import { ASSIGNMENTS_CATALOG } from '../assignments/assignmentsData';
 
 export const SEARCH_INDEX: SearchEntry[] = [
   ...TOPICS.map((topic) => ({
@@ -141,33 +140,6 @@ export const SEARCH_INDEX: SearchEntry[] = [
     keywords: 'quiz mcq true false numerical matching diagram questions test',
   },
   {
-    id: 'mod-explore-museum',
-    title: 'Explore Mode · Interactive Science Museum',
-    subtitle: 'Guided 3D tours, annotations, related concepts & adaptive graphics',
-    subject: 'interdisciplinary',
-    kind: 'Tool',
-    route: '/explore',
-    keywords: 'explore mode science museum 3d tour annotations guided',
-  },
-  {
-    id: 'mod-inside-science',
-    title: 'Inside the Science · 7-Scale Zoom Hierarchy',
-    subtitle: 'Organism → Organ → Tissue → Cell → Organelle → Molecule → Atom',
-    subject: 'biology',
-    kind: 'Tool',
-    route: '/inside-science',
-    keywords: 'scale hierarchy organism organ tissue cell organelle molecule atom zoom',
-  },
-  {
-    id: 'mod-concept-universe',
-    title: 'Concept Universe · Visual Knowledge Graph',
-    subtitle: 'Interactive cross-subject graph of topics, formulas & pathways',
-    subject: 'interdisciplinary',
-    kind: 'Tool',
-    route: '/concept-universe',
-    keywords: 'concept universe knowledge graph map relationships formulas pathways',
-  },
-  {
     id: 'mod-science-passport',
     title: 'Science Passport & Daily Discovery',
     subtitle: 'Completed topics, explored 3D models, experiments, badges & streaks',
@@ -177,49 +149,40 @@ export const SEARCH_INDEX: SearchEntry[] = [
     keywords: 'science passport achievements badges daily discovery challenge streak',
   },
   {
-    id: 'mod-science-timeline',
-    title: 'Science Discovery Timeline',
-    subtitle: 'Chronological milestones from Galileo & Hooke to DNA double helix',
+    id: 'mod-assignments',
+    title: 'Practice Assignments & Problem Sets',
+    subtitle: 'Guided written practice with marking guidance & local submission tracking',
     subject: 'interdisciplinary',
     kind: 'Resource',
-    route: '/timeline',
-    keywords: 'timeline history discoveries scientists hooke newton mendeleev dna',
+    route: '/assignments',
+    keywords: 'assignments homework practice problem sets guidance submission',
   },
+  ...ASSIGNMENTS_CATALOG.map((assign) => ({
+    id: `assign-${assign.id}`,
+    title: `Assignment: ${assign.title}`,
+    subtitle: `${assign.difficulty} · ${assign.questions.length} prompts (~${assign.estimatedMinutes} min)`,
+    subject: assign.subject,
+    kind: 'Resource' as const,
+    route: '/assignments',
+    keywords: `${assign.title} ${assign.instructions} assignment practice`,
+  })),
   ...SCIENCE_3D_MODELS.map((model) => ({
     id: `m3d-${model.id}`,
     title: `3D Model: ${model.name}`,
     subtitle: `${model.category} · ${model.formulaOrSubtitle}`,
     subject: model.subject,
     kind: '3D Model' as const,
-    route: `/explore?model=${model.id}`,
+    route: `/explorer-3d?model=${model.id}`,
     keywords: `${model.name} ${model.category} ${model.formulaOrSubtitle} ${model.description} 3d model`,
   })),
-  ...BIOLOGICAL_PATHWAYS.map((pw) => ({
+  ...ADVANCED_PATHWAYS.map((pw) => ({
     id: `pw-${pw.id}`,
     title: `Pathway: ${pw.name}`,
-    subtitle: `${pw.location} · ${pw.steps.length} animated stages`,
+    subtitle: `${pw.category} · ${pw.stages.length} stages · ${pw.reactions.length} reactions`,
     subject: 'biology' as const,
     kind: 'Pathway' as const,
     route: '/simulations/pathways',
-    keywords: `${pw.name} ${pw.location} ${pw.overallInput} ${pw.overallOutput} ${pw.summary} pathway`,
-  })),
-  ...SCIENTIFIC_SCALES.map((sc) => ({
-    id: `scale-${sc.id}`,
-    title: `Scale: ${sc.title} (${sc.approxSizeLabel})`,
-    subtitle: `${sc.observationTool} · Inside the Science`,
-    subject: sc.subject,
-    kind: 'Resource' as const,
-    route: `/inside-science?scale=${sc.id}`,
-    keywords: `${sc.title} ${sc.approxSizeLabel} ${sc.keyStructures.join(' ')} scale`,
-  })),
-  ...SCIENCE_TIMELINE.map((ev) => ({
-    id: `tl-${ev.id}`,
-    title: `${ev.yearLabel} — ${ev.title}`,
-    subtitle: `${ev.scientistOrGroup} · Science Timeline`,
-    subject: ev.subject,
-    kind: 'Resource' as const,
-    route: '/timeline',
-    keywords: `${ev.yearLabel} ${ev.scientistOrGroup} ${ev.title} ${ev.summary} timeline`,
+    keywords: `${pw.name} ${pw.category} ${pw.overallEquation} ${pw.enzymes.map((e) => e.name).join(' ')} ${pw.metabolites.map((m) => m.name).join(' ')} pathway`,
   })),
 ];
 

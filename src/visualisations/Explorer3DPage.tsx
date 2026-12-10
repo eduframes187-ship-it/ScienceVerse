@@ -1,4 +1,5 @@
-import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   Box,
@@ -16,6 +17,7 @@ import { SCIENCE_3D_MODELS, type SceneNode } from './models3d';
 import type { CameraAnglePreset, VisualMode } from './ThreeDViewport';
 import type { SubjectId } from '../types/science';
 import { useTheme } from '../hooks/useTheme';
+import { recordModelExplored } from '../passport/passportStore';
 import { Badge } from '../components/Badge';
 import { cn } from '../utils/cn';
 
@@ -37,8 +39,12 @@ class WebGLErrorBoundary extends Component<
 
 export function Explorer3DPage() {
   const { theme } = useTheme();
+  const [searchParams] = useSearchParams();
+  const requestedModelId = searchParams.get('model');
   const [subjectFilter, setSubjectFilter] = useState<'all' | SubjectId>('all');
-  const [selectedModelId, setSelectedModelId] = useState<string>(SCIENCE_3D_MODELS[0].id);
+  const [selectedModelId, setSelectedModelId] = useState<string>(
+    () => SCIENCE_3D_MODELS.find((m) => m.id === requestedModelId)?.id ?? SCIENCE_3D_MODELS[0].id,
+  );
   const [mode, setMode] = useState<VisualMode>('ball-and-stick');
   const [showLabels, setShowLabels] = useState(true);
   const [selectedNode, setSelectedNode] = useState<SceneNode | null>(null);
@@ -54,6 +60,18 @@ export function Explorer3DPage() {
   );
   const activeModel =
     SCIENCE_3D_MODELS.find((m) => m.id === selectedModelId) ?? visibleModels[0] ?? SCIENCE_3D_MODELS[0];
+
+  useEffect(() => {
+    if (requestedModelId && SCIENCE_3D_MODELS.some((m) => m.id === requestedModelId)) {
+      setSelectedModelId(requestedModelId);
+    }
+  }, [requestedModelId]);
+
+  useEffect(() => {
+    if (activeModel) {
+      recordModelExplored(activeModel.id);
+    }
+  }, [activeModel]);
 
   const toggleFullscreen = async () => {
     try {
@@ -72,7 +90,7 @@ export function Explorer3DPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div>
-        <Badge variant="cyan">Interactive 3D Science Museum · Three.js</Badge>
+        <Badge variant="cyan">Interactive 3D Science Explorer · Three.js</Badge>
         <h1 className="sv-font-display mt-2 text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">
           3D Science Explorer ({SCIENCE_3D_MODELS.length} Interactive Models)
         </h1>

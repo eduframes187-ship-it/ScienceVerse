@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Instagram, ShieldCheck, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
 
 export function Footer() {
@@ -15,7 +15,29 @@ export function Footer() {
             </p>
             <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#78977D]/45 bg-[#303C36] px-2.5 py-1 text-xs font-semibold text-[#D5E3D7]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#78977D]" />
-              <span>Interactive Museum &amp; 3D Lab · Free Access</span>
+              <span>3D Science Atlas &amp; Virtual Lab · Free Access</span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://www.youtube.com/channel/UCbL3Bg1jcmyAD_KuQXLgkPg"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="EduFrames on YouTube"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#48535B] bg-[#343D43] px-3 py-1.5 text-xs font-semibold text-[#EAE6DC] transition-colors hover:border-[#B97C72] hover:text-[#EAE6DC]"
+              >
+                <Youtube className="h-3.5 w-3.5 text-[#D49F96]" />
+                <span>YouTube · EduFrames</span>
+              </a>
+              <a
+                href="https://www.instagram.com/eduframes187/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="EduFrames on Instagram (@eduframes187)"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#48535B] bg-[#343D43] px-3 py-1.5 text-xs font-semibold text-[#EAE6DC] transition-colors hover:border-[#B58261] hover:text-[#EAE6DC]"
+              >
+                <Instagram className="h-3.5 w-3.5 text-[#D1A284]" />
+                <span>@eduframes187</span>
+              </a>
             </div>
           </div>
 
@@ -46,28 +68,8 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">3D Museum &amp; Simulations</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">3D Explorer &amp; Simulations</h3>
             <ul className="mt-3 space-y-2 text-sm text-[#B8B2A6]">
-              <li>
-                <Link to="/explore" className="hover:text-[#EAE6DC]">
-                  Explore Mode (Museum)
-                </Link>
-              </li>
-              <li>
-                <Link to="/inside-science" className="hover:text-[#EAE6DC]">
-                  Inside the Science (7 Scales)
-                </Link>
-              </li>
-              <li>
-                <Link to="/concept-universe" className="hover:text-[#EAE6DC]">
-                  Concept Universe Graph
-                </Link>
-              </li>
-              <li>
-                <Link to="/timeline" className="hover:text-[#EAE6DC]">
-                  Science Timeline
-                </Link>
-              </li>
               <li>
                 <Link to="/passport" className="hover:text-[#EAE6DC]">
                   Science Passport &amp; Badges
@@ -122,6 +124,11 @@ export function Footer() {
               <li>
                 <Link to="/quizzes" className="hover:text-[#EAE6DC]">
                   Quiz Centre
+                </Link>
+              </li>
+              <li>
+                <Link to="/assignments" className="hover:text-[#EAE6DC]">
+                  Practice Assignments
                 </Link>
               </li>
               <li>

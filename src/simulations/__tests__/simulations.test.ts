@@ -12,6 +12,19 @@ import {
 import { analyzeEducationalCircuit } from '../circuitEngine.ts';
 import { ADVANCED_PATHWAYS } from '../pathways/pathwayCatalog.ts';
 import { computePathwayExpansionProgress } from '../pathways/learning/pathwayTracker.ts';
+import {
+  buildAtlasAssessmentSuite,
+  getPathwayVisualMode,
+  getRelatedPathways,
+  searchAtlasPathways,
+} from '../pathways/learning/pathwayAtlasEngine.ts';
+import {
+  getAtlasPathwayStatus,
+  markAtlasExplorationCompleted,
+  readAtlasProgress,
+  recordAtlasAssessmentCompleted,
+  recordAtlasReactionVisited,
+} from '../pathways/learning/pathwayProgressStore.ts';
 import { CELLULAR_RESPIRATION_PATHWAY } from '../pathways/cellularRespirationData.ts';
 import { CIRCUIT_EXPERIMENTS, solveMixedCircuitLab } from '../circuits/circuitLabEngine.ts';
 import {
@@ -496,4 +509,40 @@ test('Free-placement solver simulates Capacitor Charging & Discharging and valid
   ];
   const dischRes = solveFreePlacementCircuit({ components: dischComps, wires: dischWires, elapsedSeconds: 0.2 });
   assert.ok(dischRes.componentResults['rc-r'].currentA > 0.005);
+});
+
+test('Scientific 3D Biology Pathway Atlas maps 39 canonical + 1 showcase = 40, enzyme search, hybrid modes, progress, and multi-format assessments', () => {
+  assert.equal(ADVANCED_PATHWAYS.length, 40);
+  const modes = new Set(ADVANCED_PATHWAYS.map((p) => getPathwayVisualMode(p)));
+  assert.ok(modes.has('full-3d'));
+  assert.ok(modes.has('hybrid'));
+  assert.ok(modes.has('diagram'));
+
+  assert.equal(getPathwayVisualMode(CELLULAR_RESPIRATION_PATHWAY), 'hybrid');
+
+  // Deep enzyme & metabolite search
+  const rubiscoHits = searchAtlasPathways(ADVANCED_PATHWAYS, 'RuBisCO');
+  assert.ok(rubiscoHits.some((p) => p.id === 'calvin-3d'));
+
+  // Related pathways
+  const related = getRelatedPathways(CELLULAR_RESPIRATION_PATHWAY, ADVANCED_PATHWAYS);
+  assert.ok(related.length >= 3);
+
+  // Multi-format assessments for pathways
+  const suite = buildAtlasAssessmentSuite(CELLULAR_RESPIRATION_PATHWAY);
+  const kinds = new Set(suite.map((q) => q.kind));
+  assert.ok(kinds.has('mcq'));
+  assert.ok(kinds.has('sequence'));
+  assert.ok(kinds.has('identification'));
+  assert.ok(kinds.has('equation'));
+
+  // Progress store status lifecycle
+  let st = readAtlasProgress();
+  assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'Not Started');
+  st = recordAtlasReactionVisited(st, 'glycolysis', 'gly-r1', 10);
+  assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'In Progress');
+  st = markAtlasExplorationCompleted(st, 'glycolysis');
+  assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'Exploration Completed');
+  st = recordAtlasAssessmentCompleted(st, 'glycolysis', 4, 5);
+  assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'Assessment Completed');
 });

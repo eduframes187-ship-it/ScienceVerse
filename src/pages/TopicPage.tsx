@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { findTopic, TOPICS } from '../data/topics';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
-import { recordTopicCompleted } from '../universe/passportStore';
+import { recordTopicCompleted } from '../passport/passportStore';
 import { Badge } from '../components/Badge';
 import { BookmarkButton } from '../components/BookmarkButton';
 import { TopicDiagram } from '../components/TopicDiagram';
