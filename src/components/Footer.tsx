@@ -46,28 +46,8 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">3D Museum &amp; Simulations</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#EAE6DC]">3D Explorer &amp; Simulations</h3>
             <ul className="mt-3 space-y-2 text-sm text-[#B8B2A6]">
-              <li>
-                <Link to="/explore" className="hover:text-[#EAE6DC]">
-                  Explore Mode (Museum)
-                </Link>
-              </li>
-              <li>
-                <Link to="/inside-science" className="hover:text-[#EAE6DC]">
-                  Inside the Science (7 Scales)
-                </Link>
-              </li>
-              <li>
-                <Link to="/concept-universe" className="hover:text-[#EAE6DC]">
-                  Concept Universe Graph
-                </Link>
-              </li>
-              <li>
-                <Link to="/timeline" className="hover:text-[#EAE6DC]">
-                  Science Timeline
-                </Link>
-              </li>
               <li>
                 <Link to="/passport" className="hover:text-[#EAE6DC]">
                   Science Passport &amp; Badges
@@ -122,6 +102,11 @@ export function Footer() {
               <li>
                 <Link to="/quizzes" className="hover:text-[#EAE6DC]">
                   Quiz Centre
+                </Link>
+              </li>
+              <li>
+                <Link to="/assignments" className="hover:text-[#EAE6DC]">
+                  Practice Assignments
                 </Link>
               </li>
               <li>

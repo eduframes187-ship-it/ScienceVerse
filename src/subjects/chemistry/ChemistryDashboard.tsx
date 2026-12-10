@@ -32,10 +32,10 @@ export function ChemistryDashboard() {
             Chemistry Calculators (11) →
           </Link>
           <Link
-            to="/explore?model=mol-benzene"
+            to="/explorer-3d?model=mol-benzene"
             className="block text-[#385362] hover:underline dark:text-[#9BB4C2]"
           >
-            3D Molecular Museum →
+            3D Molecular Explorer →
           </Link>
         </div>
       }
@@ -62,7 +62,7 @@ export function ChemistryDashboard() {
 
           <section className="grid gap-4 md:grid-cols-2">
             <Link
-              to="/explore?model=mol-glucose"
+              to="/explorer-3d?model=mol-glucose"
               className="group rounded-2xl border border-[#718C9B]/55 bg-[#343D43] p-6 text-[#EAE6DC] transition-all hover:border-[#9BB4C2]"
             >
               <div className="flex items-center justify-between">

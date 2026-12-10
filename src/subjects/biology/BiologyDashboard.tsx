@@ -18,11 +18,11 @@ export function BiologyDashboard() {
       sidebarFooter={
         <div className="space-y-2 text-xs text-[#525960] dark:text-[#ABA599]">
           <p className="font-semibold text-[#242A30] dark:text-[#EAE6DC]">Quick Biology Links</p>
-          <Link to="/explore?model=bio-dna-3d" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
-            DNA Helix 3D Museum →
+          <Link to="/explorer-3d?model=bio-dna-3d" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
+            DNA Helix 3D Explorer →
           </Link>
-          <Link to="/inside-science" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
-            Organism to Atom Scales →
+          <Link to="/simulations/pathways" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
+            3D Biology Pathway Atlas →
           </Link>
           <Link to="/quizzes" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
             Biology Quiz Questions →

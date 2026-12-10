@@ -18,26 +18,17 @@ const PeriodicTablePage = lazy(() =>
 const PhysicsDashboard = lazy(() =>
   import('./subjects/physics/PhysicsDashboard').then((m) => ({ default: m.PhysicsDashboard })),
 );
-const ExploreMuseumPage = lazy(() =>
-  import('./universe/ExploreMuseumPage').then((m) => ({ default: m.ExploreMuseumPage })),
-);
-const InsideSciencePage = lazy(() =>
-  import('./universe/InsideSciencePage').then((m) => ({ default: m.InsideSciencePage })),
-);
-const ConceptUniversePage = lazy(() =>
-  import('./universe/ConceptUniversePage').then((m) => ({ default: m.ConceptUniversePage })),
-);
 const PassportPage = lazy(() =>
-  import('./universe/PassportPage').then((m) => ({ default: m.PassportPage })),
-);
-const ScienceTimelinePage = lazy(() =>
-  import('./universe/ScienceTimelinePage').then((m) => ({ default: m.ScienceTimelinePage })),
+  import('./passport/PassportPage').then((m) => ({ default: m.PassportPage })),
 );
 const Explorer3DPage = lazy(() =>
   import('./visualisations/Explorer3DPage').then((m) => ({ default: m.Explorer3DPage })),
 );
 const QuizCentrePage = lazy(() =>
   import('./quizzes/QuizCentrePage').then((m) => ({ default: m.QuizCentrePage })),
+);
+const AssignmentsPage = lazy(() =>
+  import('./assignments/AssignmentsPage').then((m) => ({ default: m.AssignmentsPage })),
 );
 const SmartRevisionPage = lazy(() =>
   import('./revision/SmartRevisionPage').then((m) => ({ default: m.SmartRevisionPage })),
@@ -117,12 +108,9 @@ export function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/explorer-3d" element={<Explorer3DPage />} />
-            <Route path="/explore" element={<ExploreMuseumPage />} />
-            <Route path="/inside-science" element={<InsideSciencePage />} />
-            <Route path="/concept-universe" element={<ConceptUniversePage />} />
             <Route path="/passport" element={<PassportPage />} />
-            <Route path="/timeline" element={<ScienceTimelinePage />} />
             <Route path="/quizzes" element={<QuizCentrePage />} />
+            <Route path="/assignments" element={<AssignmentsPage />} />
             <Route path="/tools/calculators" element={<CalculatorsDirectoryPage />} />
             <Route path="/labs" element={<VirtualLabsPage />} />
             <Route path="/revision" element={<SmartRevisionPage />} />

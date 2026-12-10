@@ -67,10 +67,10 @@ export function Hero3DExhibit() {
           <span>Interactive 3D Stage</span>
         </div>
         <Link
-          to={isWaveMode ? '/simulations/physics' : '/explore'}
+          to={isWaveMode ? '/simulations/physics' : '/explorer-3d'}
           className="inline-flex items-center gap-1 rounded-full border border-[#525F68] bg-[#242A30] px-3 py-1 text-[11px] font-semibold text-[#EAE6DC] hover:border-[#78977D]"
         >
-          <span>{isWaveMode ? 'Physics Sims' : 'Explore Mode (19)'}</span>
+          <span>{isWaveMode ? 'Physics Sims' : '3D Explorer (19)'}</span>
           <ArrowUpRight className="h-3 w-3" />
         </Link>
       </div>
