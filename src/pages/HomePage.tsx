@@ -51,7 +51,7 @@ export function HomePage() {
               <div className="mb-5 flex flex-wrap items-center gap-3">
                 <Logo showTagline inverted />
                 <Badge variant="forest">
-                  Interactive Science Museum
+                  Interactive 3D Science Atlas
                 </Badge>
               </div>
 
