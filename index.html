@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SCIENCEVERSE — Explore Science Beyond Boundaries. Bright interactive Biology, Chemistry and Physics museum-grade learning platform."
+    />
+    <title>SCIENCEVERSE — Explore Science Beyond Boundaries</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(-30 32 32)' fill='none' stroke='%235EEAD4' stroke-width='2.6'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(30 32 32)' fill='none' stroke='%23FDBA74' stroke-width='2.6'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(90 32 32)' fill='none' stroke='%23C4B5FD' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23FFFFFF'/%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('scienceverse-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-teal-500/20 selection:text-teal-900 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

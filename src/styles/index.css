@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --sv-bg: #e8e4da;
+    --sv-surface: #d9d2c5;
+    --sv-card: #efece3;
+    --sv-border: #c8c3b8;
+    --sv-ink: #242a30;
+    --sv-muted: #525960;
+    --sv-charcoal: #242a30;
+    --sv-slate: #343d43;
+    --sv-forest: #303c36;
+    --sv-sage: #78977d;
+    --sv-teal: #718c9b;
+    --sv-lavender: #82799b;
+    --sv-copper: #b58261;
+    --sv-coral: #b97c72;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --sv-bg: #1c2126;
+    --sv-surface: #242a30;
+    --sv-card: #2c333a;
+    --sv-border: #3d464e;
+    --sv-ink: #eae6dc;
+    --sv-muted: #aba599;
+    --sv-charcoal: #181c20;
+    --sv-slate: #242a30;
+    --sv-forest: #26312b;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--sv-bg);
+    color: var(--sv-ink);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.sv-font-display {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Warm neutral editorial grid canvas (#E8E4DA base with subtle Warm Grey dots) */
+.sv-grid-bg {
+  background-color: #e8e4da;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(120, 151, 125, 0.11), transparent 40%),
+    radial-gradient(circle at 86% 16%, rgba(113, 140, 155, 0.11), transparent 40%),
+    radial-gradient(#c8c3b8 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px;
+}
+
+[data-theme='dark'] .sv-grid-bg {
+  background-color: #1c2126;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(120, 151, 125, 0.12), transparent 40%),
+    radial-gradient(circle at 86% 20%, rgba(113, 140, 155, 0.12), transparent 40%),
+    radial-gradient(#343d43 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px;
+}
+
+/* Subject Washes — restrained saturation on Warm Ivory / Soft Stone */
+.sv-biology-wash {
+  background-color: #e8e4da;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(120, 151, 125, 0.18), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(185, 124, 114, 0.11), transparent 42%);
+}
+[data-theme='dark'] .sv-biology-wash {
+  background-color: #1c221f;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(120, 151, 125, 0.14), transparent 44%),
+    radial-gradient(circle at 88% 25%, rgba(185, 124, 114, 0.08), transparent 40%);
+}
+
+.sv-chemistry-wash {
+  background-color: #e6e2da;
+  background-image:
+    radial-gradient(circle at 15% 16%, rgba(113, 140, 155, 0.18), transparent 46%),
+    radial-gradient(circle at 85% 22%, rgba(130, 121, 155, 0.16), transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(181, 130, 97, 0.09), transparent 44%);
+}
+[data-theme='dark'] .sv-chemistry-wash {
+  background-color: #1c2026;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(113, 140, 155, 0.15), transparent 44%),
+    radial-gradient(circle at 85% 24%, rgba(130, 121, 155, 0.14), transparent 42%);
+}
+
+.sv-physics-wash {
+  background-color: #e7e3d9;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(181, 130, 97, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(113, 140, 155, 0.16), transparent 44%);
+}
+[data-theme='dark'] .sv-physics-wash {
+  background-color: #1b2025;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(181, 130, 97, 0.14), transparent 44%),
+    radial-gradient(circle at 86% 22%, rgba(113, 140, 155, 0.14), transparent 42%);
+}
+
+/* Learning Zone surface: Soft Stone + Dusty Lavender + Sage hints */
+.sv-learning-zone-bg {
+  background-color: #ddd7ca;
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(130, 121, 155, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(120, 151, 125, 0.12), transparent 44%);
+}
+[data-theme='dark'] .sv-learning-zone-bg {
+  background-color: #1e2328;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(130, 121, 155, 0.12), transparent 44%),
+    radial-gradient(circle at 85% 82%, rgba(120, 151, 125, 0.1), transparent 44%);
+}
