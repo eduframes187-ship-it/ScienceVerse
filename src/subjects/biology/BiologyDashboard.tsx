@@ -24,8 +24,8 @@ export function BiologyDashboard() {
           <Link to="/simulations/pathways" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
             3D Biology Pathway Atlas →
           </Link>
-          <Link to="/quizzes" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
-            Biology Quiz Questions →
+          <Link to="/labs" className="block text-[#3A5A3E] hover:underline dark:text-[#9BB59F]">
+            Virtual Microscope Studio →
           </Link>
         </div>
       }

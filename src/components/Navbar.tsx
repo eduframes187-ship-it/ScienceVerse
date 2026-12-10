@@ -19,8 +19,7 @@ const NAV_LINKS = [
   { to: '/physics', label: 'Physics' },
   { to: '/explorer-3d', label: '3D Explorer' },
   { to: '/labs', label: 'Labs' },
-  { to: '/quizzes', label: 'Quizzes' },
-  { to: '/assignments', label: 'Assignments' },
+  { to: '/revision', label: 'Revision' },
   { to: '/passport', label: 'Passport' },
 ];
 
@@ -117,7 +116,6 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               </NavLink>
             ))}
             {[
-              { to: '/revision', label: 'Smart Revision' },
               { to: '/tools/calculators', label: 'Calculators' },
               { to: '/chemistry/periodic-table', label: 'Periodic Table' },
               { to: '/simulations/pathways', label: '3D Pathways' },

@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --test src/calculators/__tests__/calculators.test.ts src/quizzes/__tests__/quizzes.test.ts src/laboratories/__tests__/labsAndRevision.test.ts src/simulations/__tests__/simulations.test.ts src/passport/__tests__/passport.test.ts",
+    "test": "node --test src/calculators/__tests__/calculators.test.ts src/laboratories/__tests__/labsAndRevision.test.ts src/simulations/__tests__/simulations.test.ts src/passport/__tests__/passport.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

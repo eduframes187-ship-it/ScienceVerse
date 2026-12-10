@@ -22,10 +22,10 @@ SCIENCEVERSE is an interactive, open-access science education platform focused o
 - Interactive camera controls, model exploration, and visual features.
 
 ### 4. Scientific Simulations
-- **3D Biological Pathway Explorer:** 8 interactive metabolic and genetic pathways.
-- **Chemical Reaction Visualiser:** Automated chemical equation balancing and atom-count comparison.
-- **Physics Simulation Centre:** Wave interference, projectile motion, free fall, pendulum motion, and optics.
-- **Interactive Circuit Builder:** Series and parallel DC circuit exploration.
+- **Scientific 3D Biology Pathway Atlas:** 39 canonical pathways + 1 integrated Cellular Respiration showcase (40 interactive modules).
+- **Chemical Reaction Visualiser:** Automated chemical equation balancing and interactive 3D test-tube reaction simulator.
+- **Physics Simulation Centre:** Wave interference, projectile motion, free fall, pendulum motion, and 3D optics laboratory.
+- **Interactive Circuit Builder:** Free-placement DC circuit builder and MNA solver.
 
 ### 5. Virtual Scientific Laboratories
 - Biology microscope laboratory with simulated magnification.

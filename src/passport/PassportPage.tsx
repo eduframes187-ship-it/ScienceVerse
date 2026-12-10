@@ -116,8 +116,8 @@ export function PassportPage() {
               value: `${unlockedCount} / ${badges.length}`,
               bg: 'bg-[#343D43] border-[#48535B] text-[#EAE6DC]',
               icon: Trophy,
-              to: '/quizzes',
-              cta: 'Open Quiz Centre',
+              to: '/simulations/pathways',
+              cta: 'Explore Pathway Atlas',
             },
           ].map((stat) => {
             const Icon = stat.icon;

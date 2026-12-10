@@ -6,7 +6,6 @@ import {
   getDailyDiscoveryForDate,
   type SciencePassportState,
 } from '../passportStore.ts';
-import { ASSIGNMENTS_CATALOG } from '../../assignments/assignmentsData.ts';
 
 test('Daily Discovery selects deterministically and uses valid non-deleted routes', () => {
   assert.ok(DAILY_DISCOVERIES.length >= 4);
@@ -44,10 +43,4 @@ test('Passport badge unlocks evaluate accurately while preserving badge IDs and 
   const badges = computeEarnedBadges(activeState);
   assert.equal(badges.filter((x) => x.unlocked).length, 6);
   assert.ok(badges.some((b) => b.id === 'badge-museum-curator' && b.unlocked));
-});
-
-test('Recovered standalone Assignments catalog preserves all 4 curriculum assignments', () => {
-  assert.equal(ASSIGNMENTS_CATALOG.length, 4);
-  const ids = ASSIGNMENTS_CATALOG.map((a) => a.id);
-  assert.deepEqual(ids, ['assign-bio-1', 'assign-bio-2', 'assign-chem-1', 'assign-phys-1']);
 });
