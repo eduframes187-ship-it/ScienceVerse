@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import { HomePage } from './pages/HomePage';
+import { SeoManager } from './components/SeoManager';
 
 const SearchPage = lazy(() => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })));
 const BookmarksPage = lazy(() => import('./pages/BookmarksPage').then((m) => ({ default: m.BookmarksPage })));
@@ -90,6 +91,7 @@ function NotFoundPage() {
 export function App() {
   return (
     <BrowserRouter>
+      <SeoManager />
       <MainLayout>
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
