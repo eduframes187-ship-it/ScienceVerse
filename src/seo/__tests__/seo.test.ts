@@ -70,12 +70,14 @@ test('index.html and SeoManager metadata avoid duplicate canonical tags and acci
   assert.equal(resolveSeoMetadata('/assignments').robots, 'noindex, follow');
 });
 
-test('Google Search Console verification file exists byte-for-byte and is excluded from Vercel SPA rewrite', () => {
-  const verifyPath = path.join(ROOT, 'public', 'google2241649e71c23d30.html');
-  assert.ok(fs.existsSync(verifyPath), 'public/google2241649e71c23d30.html missing');
-  const content = fs.readFileSync(verifyPath, 'utf8');
-  assert.equal(content, 'google-site-verification: google2241649e71c23d30.html');
-
+test('Google Search Console verification files exist byte-for-byte and are excluded from Vercel SPA rewrite', () => {
+  const tokens = ['google2241649e71c23d30.html', 'google479c42c88005fb8c.html'];
   const vercelCfg = fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8');
-  assert.ok(vercelCfg.includes('google2241649e71c23d30'));
+  for (const filename of tokens) {
+    const verifyPath = path.join(ROOT, 'public', filename);
+    assert.ok(fs.existsSync(verifyPath), `public/${filename} missing`);
+    const content = fs.readFileSync(verifyPath, 'utf8');
+    assert.equal(content, `google-site-verification: ${filename}`);
+    assert.ok(vercelCfg.includes(filename.replace('.html', '')), `${filename} missing from vercel.json`);
+  }
 });
