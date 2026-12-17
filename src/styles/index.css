@@ -138,3 +138,32 @@
     radial-gradient(circle at 15% 15%, rgba(130, 121, 155, 0.12), transparent 44%),
     radial-gradient(circle at 85% 82%, rgba(120, 151, 125, 0.1), transparent 44%);
 }
+
+/* Seamless hero-to-content vertical colour blend (desktop, tablet & mobile; light + dark) */
+.sv-hero-transition {
+  background-color: #e8e4da;
+  background-image: linear-gradient(
+    180deg,
+    #242a30 0%,
+    #242a30 calc(100% - 175px),
+    #2a3137 calc(100% - 148px),
+    #3d4449 calc(100% - 118px),
+    #606464 calc(100% - 88px),
+    #8f908a calc(100% - 60px),
+    #bebbb1 calc(100% - 34px),
+    #dad6cc calc(100% - 14px),
+    #e8e4da 100%
+  );
+}
+
+[data-theme='dark'] .sv-hero-transition {
+  background-color: #1c2126;
+  background-image: linear-gradient(
+    180deg,
+    #242a30 0%,
+    #242a30 calc(100% - 170px),
+    #22282e calc(100% - 120px),
+    #1f252a calc(100% - 65px),
+    #1c2126 100%
+  );
+}
