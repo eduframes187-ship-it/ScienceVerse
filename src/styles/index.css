@@ -167,3 +167,152 @@
     #1c2126 100%
   );
 }
+
+/* Reusable bottom fade for tinted wash banners so they blend into --sv-bg */
+.sv-wash-bottom-fade {
+  position: relative;
+}
+.sv-wash-bottom-fade::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 68px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--sv-bg) 100%);
+  z-index: 0;
+}
+
+/* Full-bleed Deep Slate discovery band (eases Cream -> Slate -> Stone cleanly) */
+.sv-band-slate {
+  background-color: #343d43;
+  background-image: linear-gradient(
+    180deg,
+    #e8e4da 0px,
+    #b7b5ad 24px,
+    #6e7375 50px,
+    #41494e 74px,
+    #343d43 92px,
+    #343d43 calc(100% - 92px),
+    #464e52 calc(100% - 72px),
+    #777a78 calc(100% - 48px),
+    #b1aea6 calc(100% - 24px),
+    #d9d2c5 100%
+  );
+}
+[data-theme='dark'] .sv-band-slate {
+  background-color: #343d43;
+  background-image: linear-gradient(
+    180deg,
+    #1c2126 0px,
+    #252c31 30px,
+    #2e363c 60px,
+    #343d43 90px,
+    #343d43 calc(100% - 90px),
+    #2d353b calc(100% - 58px),
+    #262c32 calc(100% - 28px),
+    #22272c 100%
+  );
+}
+
+/* Soft Stone band continuing from .sv-band-slate and easing down into --sv-bg */
+.sv-band-stone-bottom {
+  background-color: #d9d2c5;
+  background-image: linear-gradient(
+    180deg,
+    #d9d2c5 0%,
+    #d9d2c5 calc(100% - 88px),
+    #ded8cc calc(100% - 56px),
+    #e3dfd4 calc(100% - 26px),
+    #e8e4da 100%
+  );
+}
+[data-theme='dark'] .sv-band-stone-bottom {
+  background-color: #22272c;
+  background-image: linear-gradient(
+    180deg,
+    #22272c 0%,
+    #22272c calc(100% - 88px),
+    #20252a calc(100% - 54px),
+    #1e2328 calc(100% - 26px),
+    #1c2126 100%
+  );
+}
+
+/* Soft Stone showcase band easing gently in and out of --sv-bg */
+.sv-band-stone-both {
+  background-color: #d9d2c5;
+  background-image: linear-gradient(
+    180deg,
+    #e8e4da 0px,
+    #e2ddd2 28px,
+    #dcd6ca 56px,
+    #d9d2c5 84px,
+    #d9d2c5 calc(100% - 84px),
+    #dcd6ca calc(100% - 56px),
+    #e2ddd2 calc(100% - 28px),
+    #e8e4da 100%
+  );
+}
+[data-theme='dark'] .sv-band-stone-both {
+  background-color: #22272c;
+  background-image: linear-gradient(
+    180deg,
+    #1c2126 0px,
+    #1e2328 28px,
+    #20252a 56px,
+    #22272c 84px,
+    #22272c calc(100% - 84px),
+    #20252a calc(100% - 56px),
+    #1e2328 calc(100% - 28px),
+    #1c2126 100%
+  );
+}
+
+/* Lab dark header transition blending cleanly into --sv-bg (light + dark themes) */
+.sv-lab-header-transition {
+  background-color: #e8e4da;
+  background-image: linear-gradient(
+    180deg,
+    #242a30 0%,
+    #242a30 calc(100% - 76px),
+    #3f464a calc(100% - 52px),
+    #7f827e calc(100% - 32px),
+    #bdbab0 calc(100% - 14px),
+    #e8e4da 100%
+  );
+}
+[data-theme='dark'] .sv-lab-header-transition {
+  background-color: #1c2126;
+  background-image: linear-gradient(
+    180deg,
+    #242a30 0%,
+    #242a30 calc(100% - 72px),
+    #21272c calc(100% - 36px),
+    #1c2126 100%
+  );
+}
+
+/* Global smooth transition from any page surface into the deep charcoal footer */
+.sv-footer-transition {
+  background-color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    rgba(36, 42, 48, 0) 0px,
+    rgba(36, 42, 48, 0.14) 20px,
+    rgba(36, 42, 48, 0.45) 42px,
+    rgba(36, 42, 48, 0.8) 62px,
+    #242a30 82px,
+    #242a30 100%
+  );
+}
+[data-theme='dark'] .sv-footer-transition {
+  background-color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    rgba(27, 32, 37, 0) 0px,
+    rgba(27, 32, 37, 0.22) 22px,
+    rgba(27, 32, 37, 0.62) 48px,
+    #1b2025 78px,
+    #1b2025 100%
+  );
+}

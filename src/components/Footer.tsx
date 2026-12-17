@@ -6,8 +6,8 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[#343D43] bg-[#242A30] text-[#D9D2C5] dark:bg-[#1B2025]">
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 lg:px-8">
+    <footer className="sv-footer-transition relative overflow-hidden text-[#D9D2C5]">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-1">
             <Logo showTagline inverted />

@@ -136,8 +136,8 @@ export function HomePage() {
       </section>
 
       {/* 3. STRATEGIC DARK DISCOVERY BAND — Deep Slate (#343D43) */}
-      <section className="border-b border-[#242A30] bg-[#343D43] text-[#EAE6DC]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="sv-band-slate text-[#EAE6DC]">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="charcoal">
@@ -254,8 +254,8 @@ export function HomePage() {
       </section>
 
       {/* 5. FEATURED SCIENTIFIC TOOLS — Soft Stone Surface */}
-      <section className="border-b border-[#C8C3B8] bg-[#D9D2C5] dark:border-[#343D43] dark:bg-[#22272C]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="sv-band-stone-bottom">
+        <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="cyan">Interactive Suite</Badge>
@@ -397,8 +397,8 @@ export function HomePage() {
       </section>
 
       {/* 7. CALCULATORS & SMART REVISION — Soft Stone Band */}
-      <section className="border-y border-[#C8C3B8] bg-[#D9D2C5] dark:border-[#343D43] dark:bg-[#22272C]">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <section className="sv-band-stone-both">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="flex flex-col justify-between rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-7 dark:border-[#3D464E] dark:bg-[#2A3137]">
             <div>
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E5E2EB] text-[#4B4362] dark:bg-[#332E40] dark:text-[#CFC8E0]">

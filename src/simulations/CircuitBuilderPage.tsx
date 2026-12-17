@@ -507,10 +507,10 @@ export function CircuitBuilderPage() {
         : 'amber';
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#E8E4DA] pb-16 text-[#242A30]">
+    <div ref={containerRef} className="min-h-screen bg-[var(--sv-bg)] pb-16 text-[var(--sv-ink)]">
       {/* Dark Charcoal Instrumentation Header */}
-      <section className="border-b border-[#343D43] bg-[#242A30] px-4 py-7 text-[#E8E4DA] sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1440px]">
+      <section className="sv-lab-header-transition relative overflow-hidden px-4 pb-20 pt-7 text-[#E8E4DA] sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <Link
@@ -643,10 +643,10 @@ export function CircuitBuilderPage() {
       </section>
 
       {/* Main Studio Grid */}
-      <div className="mx-auto mt-6 grid max-w-[1440px] gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div className="mx-auto mt-6 grid max-w-[1440px] gap-6 px-4 text-[#242A30] sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Column 1: Component Toolbox (16 real components) */}
         <aside className="space-y-4 lg:col-span-3">
-          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#242A30]">
                 <Cpu className="h-4 w-4 text-[#718C9B]" /> Component Toolbox
@@ -694,7 +694,7 @@ export function CircuitBuilderPage() {
           </div>
 
           {/* Selected Component Inspector */}
-          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm">
             <h3 className="flex items-center gap-2 text-sm font-bold text-[#242A30]">
               <Sliders className="h-4 w-4 text-[#B58261]" /> Component Inspector
             </h3>
@@ -713,7 +713,7 @@ export function CircuitBuilderPage() {
                       type="button"
                       onClick={rotateSelected}
                       title="Rotate 90°"
-                      className="rounded border border-[#C8C3B8] bg-[#F3F0E9] p-1.5 hover:bg-[#DFDCD2]"
+                      className="rounded border border-[#C8C3B8] bg-[#F3F0E9] p-1.5 text-[#242A30] hover:bg-[#DFDCD2]"
                     >
                       <RotateCw className="h-3.5 w-3.5" />
                     </button>
@@ -721,7 +721,7 @@ export function CircuitBuilderPage() {
                       type="button"
                       onClick={duplicateSelected}
                       title="Duplicate component"
-                      className="rounded border border-[#C8C3B8] bg-[#F3F0E9] p-1.5 hover:bg-[#DFDCD2]"
+                      className="rounded border border-[#C8C3B8] bg-[#F3F0E9] p-1.5 text-[#242A30] hover:bg-[#DFDCD2]"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -945,7 +945,7 @@ export function CircuitBuilderPage() {
         <main className="space-y-5 lg:col-span-9">
           {/* Guided / Challenge / Fault Alert Banner */}
           {(learningMode === 'guided' || learningMode === 'challenge') && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-3 text-xs text-[#242A30]">
               <div>
                 <div className="font-bold text-[#242A30]">{activePreset.title}</div>
                 <div className="text-[#5B646B]">{activePreset.goalSummary}</div>
@@ -980,7 +980,7 @@ export function CircuitBuilderPage() {
           )}
 
           {/* Synchronized Workspace Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-2.5 text-xs text-[#242A30]">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -1174,7 +1174,7 @@ export function CircuitBuilderPage() {
 
           {/* Lower Analysis Drawer: Component Matrix + Graph + Lab Table */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm lg:col-span-7">
+            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm lg:col-span-7">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-[#242A30]">
                   <Layers className="h-4 w-4 text-[#718C9B]" /> Live Nodal Telemetry (V, I, R, P)
@@ -1222,7 +1222,7 @@ export function CircuitBuilderPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm lg:col-span-5">
+            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm lg:col-span-5">
               <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-[#242A30]">
                 <Activity className="h-4 w-4 text-[#B58261]" />
                 {hasCapacitor ? 'RC Charging Transient (V_C vs t)' : 'Steady-State Power Envelope'}
