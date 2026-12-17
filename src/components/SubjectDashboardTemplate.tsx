@@ -91,8 +91,8 @@ export function SubjectDashboardTemplate({
   return (
     <div>
       {/* Subject Header Banner */}
-      <section className={`${washClass} border-b border-[#C8C3B8] dark:border-[#343D43]`}>
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className={`${washClass} sv-wash-bottom-fade overflow-hidden`}>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={meta.id === 'biology' ? 'emerald' : meta.id === 'chemistry' ? 'cyan' : 'amber'}>
               {meta.name} Learning Centre

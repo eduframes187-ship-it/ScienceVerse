@@ -32,18 +32,27 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. HERO SECTION — Strategic Deep Charcoal (#242A30) + Subtle Warm Slate Accent */}
-      <section className="relative overflow-hidden border-b border-[#343D43] bg-[#242A30] text-[#EAE6DC]">
+      {/* 1. HERO SECTION — Strategic Deep Charcoal (#242A30) seamlessly blended into Warm Ivory / Dark Slate */}
+      <section className="sv-hero-transition relative overflow-hidden text-[#EAE6DC]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full bg-[#303C36]/60 blur-3xl"
+          className="pointer-events-none absolute -top-28 left-1/4 z-0 h-96 w-96 rounded-full bg-[#303C36]/60 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-1/5 h-80 w-80 rounded-full bg-[#343D43]/70 blur-3xl"
+          className="pointer-events-none absolute bottom-28 right-1/5 z-0 h-80 w-80 rounded-full bg-[#343D43]/60 blur-3xl"
+        />
+        {/* Soft blurred background transition zone (never blurs foreground content) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-8%] bottom-6 z-0 h-36 rounded-[100%] bg-[#718C9B]/18 blur-[42px] dark:bg-[#303C36]/25"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-10%] -bottom-8 z-0 h-28 bg-[#E8E4DA]/90 blur-2xl dark:bg-[#1C2126]/95"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-28 pt-12 sm:px-6 sm:pb-36 sm:pt-16 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Left Copy + Search + Restrained Subject CTAs */}
             <div className="lg:col-span-7">
@@ -105,7 +114,7 @@ export function HomePage() {
       </section>
 
       {/* 2. SUBJECT CARDS — Warm Ivory (#E8E4DA) Reading Surface */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pb-14 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <Badge variant="blue">Three Core Disciplines</Badge>
@@ -127,8 +136,8 @@ export function HomePage() {
       </section>
 
       {/* 3. STRATEGIC DARK DISCOVERY BAND — Deep Slate (#343D43) */}
-      <section className="border-b border-[#242A30] bg-[#343D43] text-[#EAE6DC]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="sv-band-slate text-[#EAE6DC]">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="charcoal">
@@ -245,8 +254,8 @@ export function HomePage() {
       </section>
 
       {/* 5. FEATURED SCIENTIFIC TOOLS — Soft Stone Surface */}
-      <section className="border-b border-[#C8C3B8] bg-[#D9D2C5] dark:border-[#343D43] dark:bg-[#22272C]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="sv-band-stone-bottom">
+        <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <Badge variant="cyan">Interactive Suite</Badge>
@@ -388,8 +397,8 @@ export function HomePage() {
       </section>
 
       {/* 7. CALCULATORS & SMART REVISION — Soft Stone Band */}
-      <section className="border-y border-[#C8C3B8] bg-[#D9D2C5] dark:border-[#343D43] dark:bg-[#22272C]">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <section className="sv-band-stone-both">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="flex flex-col justify-between rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-7 dark:border-[#3D464E] dark:bg-[#2A3137]">
             <div>
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E5E2EB] text-[#4B4362] dark:bg-[#332E40] dark:text-[#CFC8E0]">

@@ -207,10 +207,10 @@ export function OpticsLabPage() {
   }, [observations]);
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#E8E4DA] pb-16 text-[#242A30]">
+    <div ref={containerRef} className="min-h-screen bg-[var(--sv-bg)] pb-16 text-[var(--sv-ink)]">
       {/* Dark Optical Instrumentation Header */}
-      <section className="border-b border-[#343D43] bg-[#242A30] px-4 py-7 text-[#E8E4DA] sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1440px]">
+      <section className="sv-lab-header-transition relative overflow-hidden px-4 pb-20 pt-7 text-[#E8E4DA] sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <Link
@@ -293,10 +293,10 @@ export function OpticsLabPage() {
       </section>
 
       {/* Main Optics Laboratory Grid */}
-      <div className="mx-auto mt-6 grid max-w-[1440px] gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div className="mx-auto mt-6 grid max-w-[1440px] gap-6 px-4 text-[#242A30] sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Left Bench Control Drawer */}
         <aside className="space-y-4 lg:col-span-3">
-          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#242A30]">
                 <Sliders className="h-4 w-4 text-[#B58261]" /> Optical Controls
@@ -304,7 +304,7 @@ export function OpticsLabPage() {
               <button
                 type="button"
                 onClick={resetLab}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 text-[11px] font-semibold hover:bg-[#DFDCD2]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 text-[11px] font-semibold text-[#242A30] hover:bg-[#DFDCD2]"
               >
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>
@@ -500,7 +500,7 @@ export function OpticsLabPage() {
           </div>
 
           {/* Cartesian Sign Convention Reference Card */}
-          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm">
             <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#242A30]">
               <Compass className="h-3.5 w-3.5 text-[#718C9B]" /> Cartesian Sign Convention
             </h3>
@@ -515,7 +515,7 @@ export function OpticsLabPage() {
         {/* Main Simulation Column */}
         <main className="space-y-5 lg:col-span-9">
           {/* Guided Experiment Switcher */}
-          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#242A30]">
                 <BookOpen className="h-3.5 w-3.5 text-[#78977D]" /> Guided Optics Experiments
@@ -547,12 +547,12 @@ export function OpticsLabPage() {
           </div>
 
           {/* Toggle & Tool Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] px-4 py-2.5 text-xs text-[#242A30]">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowRays((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-semibold text-[#242A30] hover:bg-[#DFDCD2]"
               >
                 {showRays ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                 {showRays ? 'Rays Visible' : 'Rays Hidden'}
@@ -572,7 +572,7 @@ export function OpticsLabPage() {
                   setShowRays(false);
                   window.setTimeout(() => setShowRays(true), 120);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-semibold"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-semibold text-[#242A30] hover:bg-[#DFDCD2]"
               >
                 <RotateCcw className="h-3 w-3" /> Replay Trace
               </button>
@@ -614,14 +614,14 @@ export function OpticsLabPage() {
               <button
                 type="button"
                 onClick={() => setShowLabels((v) => !v)}
-                className="rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-medium"
+                className="rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-medium text-[#242A30] hover:bg-[#DFDCD2]"
               >
                 {showLabels ? '3D Labels ON' : '3D Labels OFF'}
               </button>
               <button
                 type="button"
                 onClick={() => setLowDetail((v) => !v)}
-                className="rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-medium"
+                className="rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 font-medium text-[#242A30] hover:bg-[#DFDCD2]"
               >
                 {lowDetail ? 'Standard 3D' : 'High 3D Quality'}
               </button>
@@ -713,7 +713,7 @@ export function OpticsLabPage() {
 
           {/* Digital Observation Table & Automated Experiment Report */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm lg:col-span-7">
+            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm lg:col-span-7">
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-[#242A30]">
                   <Sparkles className="h-4 w-4 text-[#B58261]" /> Digital Observation Table ({observations.length}) · Saved Locally
@@ -765,7 +765,7 @@ export function OpticsLabPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 shadow-sm lg:col-span-5">
+            <div className="rounded-2xl border border-[#C8C3B8] bg-[#F3F0E9] p-4 text-[#242A30] shadow-sm lg:col-span-5">
               <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-[#242A30]">
                 <FileText className="h-4 w-4 text-[#718C9B]" /> Optical Lab Report Summary
               </h3>

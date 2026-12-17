@@ -3,9 +3,11 @@ import { Instagram, ShieldCheck, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
 
 export function Footer() {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="border-t border-[#343D43] bg-[#242A30] text-[#D9D2C5]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="sv-footer-transition relative overflow-hidden text-[#D9D2C5]">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-1">
             <Logo showTagline inverted />
@@ -140,8 +142,28 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#343D43] pt-6 text-xs text-[#9E978B] sm:flex-row">
-          <p>© {new Date().getFullYear()} SCIENCEVERSE Educational Platform. Understand. Experiment. Discover.</p>
+        <div className="mt-10 rounded-2xl border border-[#343D43] bg-[#2B3239]/75 px-4 py-3.5 dark:bg-[#22282E]/90 sm:px-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="sv-font-display text-sm font-bold tracking-wide text-[#EAE6DC]">
+                EduFrames
+              </span>
+              <span className="rounded-full border border-[#48535B] bg-[#343D43]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B8B2A6]">
+                Parent Brand
+              </span>
+              <p className="text-xs leading-relaxed text-[#D9D2C5] sm:text-sm">
+                SCIENCEVERSE is an educational platform by{' '}
+                <span className="font-semibold text-[#EAE6DC]">EduFrames</span>.
+              </p>
+            </div>
+            <p className="text-xs font-medium text-[#D9D2C5] sm:shrink-0">
+              © {currentYear} EduFrames. All rights reserved.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-[#343D43] pt-6 text-xs text-[#9E978B] sm:flex-row sm:items-center">
+          <p>SCIENCEVERSE Educational Platform · Understand. Experiment. Discover.</p>
           <p>SI units, transparent simplified-model notes, and open access without mandatory login.</p>
         </div>
       </div>

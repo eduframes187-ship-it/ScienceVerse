@@ -1,8 +1,12 @@
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+
+const FloatingAiWidget = lazy(() =>
+  import('../ai/components/FloatingAiWidget').then((m) => ({ default: m.FloatingAiWidget })),
+);
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -36,6 +40,9 @@ export function MainLayout({ children }: MainLayoutProps) {
         {children}
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <FloatingAiWidget />
+      </Suspense>
     </div>
   );
 }
