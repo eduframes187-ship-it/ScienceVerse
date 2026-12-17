@@ -128,7 +128,7 @@ export function AiConversationDrawer({
                 ScienceVerse <span className="text-[#9BB59F]">AI</span>
               </h2>
               <Badge variant="forest" className="hidden shrink-0 whitespace-nowrap px-2 py-0 text-[10px] min-[420px]:inline-flex">
-                Phase 1 UI
+                Offline Engine
               </Badge>
             </div>
             <p className="truncate text-[10.5px] text-[#B8B2A6]">
@@ -221,22 +221,22 @@ export function AiConversationDrawer({
                 <div className="rounded-2xl border border-[#78977D]/45 bg-[#EFECE3] p-4 shadow-sm dark:border-[#3D464E] dark:bg-[#242A30]">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#303C36] dark:text-[#9BB59F]">
                     <Sparkles className="h-4 w-4" />
-                    <span>ScienceVerse AI · Preview Workspace</span>
+                    <span>ScienceVerse AI · Offline Retrieval &amp; Solver</span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#242A30] dark:text-[#EAE6DC]">
-                    Hello! I&apos;m ScienceVerse AI. I will help you understand Biology, Chemistry and Physics through
-                    clear explanations, scientific examples and step-by-step solutions.
+                    Hello! I&apos;m ScienceVerse AI. Ask Biology, Chemistry, or Physics questions to retrieve verified
+                    SCIENCEVERSE lessons, pathways, and deterministic calculator or equation solutions.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     <Badge variant="emerald">Biology</Badge>
                     <Badge variant="cyan">Chemistry</Badge>
                     <Badge variant="amber">Physics</Badge>
-                    <Badge variant="neutral">KaTeX Formulas Ready</Badge>
+                    <Badge variant="neutral">Verified Solvers &amp; KaTeX</Badge>
                   </div>
                   <p className="mt-3 rounded-xl border border-[#C8C3B8] bg-[#E8E4DA] p-2.5 text-[11px] leading-relaxed text-[#464D53] dark:border-[#3D464E] dark:bg-[#1B2126] dark:text-[#ABA599]">
-                    Scope is strictly limited to Biology, Chemistry, and Physics (with mathematics used only for
-                    scientific derivations). Live AI answer generation is not connected yet in Phase 1; messages you
-                    send are saved locally in IndexedDB.
+                    Scope is strictly Biology, Chemistry, and Physics (math is used only for scientific problems).
+                    Answers come deterministically from SCIENCEVERSE&apos;s verified local library and calculators —
+                    no paid APIs or unverified guesses. Conversations save locally in IndexedDB.
                   </p>
                 </div>
 
@@ -312,7 +312,7 @@ export function AiConversationDrawer({
                   }
                 }}
                 aria-label="Ask a Biology, Chemistry, or Physics question"
-                placeholder="Type a Biology, Chemistry, or Physics question (supports $KaTeX$)…"
+                placeholder="Ask Biology, Chemistry, or Physics (e.g. balance Fe + O2 -> Fe2O3)…"
                 className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-[#C8C3B8] bg-[#E8E4DA] px-3.5 py-2.5 text-sm text-[#242A30] placeholder-[#525960] focus:border-[#78977D] focus:outline-none dark:border-[#3D464E] dark:bg-[#1B2126] dark:text-[#EAE6DC] dark:placeholder-[#9E978B]"
               />
               <button
@@ -325,7 +325,7 @@ export function AiConversationDrawer({
               </button>
             </div>
             <p className="mt-1.5 px-1 text-[10.5px] text-[#525960] dark:text-[#ABA599]">
-              Press Enter to save message locally · Shift+Enter for a new line · Bio / Chem / Phys only.
+              Press Enter to ask · Shift+Enter for newline · Bio / Chem / Phys verified retrieval &amp; solvers.
             </p>
           </form>
         </>

@@ -1,4 +1,12 @@
-import type { ChatMessage, ChatRole, Conversation, StorageOperationResult } from './types.ts';
+import type {
+  AiProvenanceTag,
+  AiReferenceLink,
+  ChatMessage,
+  ChatMessageMetadata,
+  ChatRole,
+  Conversation,
+  StorageOperationResult,
+} from './types.ts';
 
 const DB_NAME = 'scienceverse-ai-db';
 const DB_VERSION = 1;
@@ -52,13 +60,36 @@ export function sortMessagesChronologically(messages: ChatMessage[]): ChatMessag
 
 export function sanitizeConversation(conv: Conversation): Conversation {
   const cleanMessages: ChatMessage[] = sortMessagesChronologically(
-    (Array.isArray(conv.messages) ? conv.messages : []).map((msg, idx) => ({
-      id: typeof msg.id === 'string' && msg.id ? msg.id : generateId('msg'),
-      role: msg.role === 'user' || msg.role === 'assistant' || msg.role === 'system' ? msg.role : 'user',
-      content: sanitizeMessageText(typeof msg.content === 'string' ? msg.content : ''),
-      createdAt: typeof msg.createdAt === 'number' && Number.isFinite(msg.createdAt) ? msg.createdAt : conv.createdAt,
-      order: typeof msg.order === 'number' && Number.isFinite(msg.order) ? msg.order : idx,
-    })),
+    (Array.isArray(conv.messages) ? conv.messages : []).map((msg, idx) => {
+      const cleanRefs: AiReferenceLink[] | undefined = Array.isArray(msg.references)
+        ? msg.references.filter(
+            (r): r is AiReferenceLink =>
+              Boolean(r) &&
+              typeof r.title === 'string' &&
+              typeof r.route === 'string' &&
+              r.route.startsWith('/'),
+          )
+        : undefined;
+      const cleanProv: AiProvenanceTag[] | undefined = Array.isArray(msg.provenance)
+        ? msg.provenance.filter(
+            (p): p is AiProvenanceTag =>
+              Boolean(p) && typeof p.kind === 'string' && typeof p.label === 'string',
+          )
+        : undefined;
+
+      return {
+        id: typeof msg.id === 'string' && msg.id ? msg.id : generateId('msg'),
+        role: msg.role === 'user' || msg.role === 'assistant' || msg.role === 'system' ? msg.role : 'user',
+        content: sanitizeMessageText(typeof msg.content === 'string' ? msg.content : ''),
+        createdAt: typeof msg.createdAt === 'number' && Number.isFinite(msg.createdAt) ? msg.createdAt : conv.createdAt,
+        order: typeof msg.order === 'number' && Number.isFinite(msg.order) ? msg.order : idx,
+        ...(msg.detectedLanguage ? { detectedLanguage: msg.detectedLanguage } : {}),
+        ...(msg.subjectScope ? { subjectScope: msg.subjectScope } : {}),
+        ...(msg.scopeKind ? { scopeKind: msg.scopeKind } : {}),
+        ...(cleanProv && cleanProv.length > 0 ? { provenance: cleanProv } : {}),
+        ...(cleanRefs && cleanRefs.length > 0 ? { references: cleanRefs } : {}),
+      };
+    }),
   ).filter((m) => m.content.length > 0);
 
   return {
@@ -81,6 +112,7 @@ export interface ChatStorageClient {
     role: ChatRole,
     content: string,
     timestamp?: number,
+    metadata?: ChatMessageMetadata,
   ): Promise<StorageOperationResult<Conversation | null>>;
   renameConversation(id: string, title: string): Promise<StorageOperationResult<Conversation | null>>;
   deleteConversation(id: string): Promise<StorageOperationResult<boolean>>;
@@ -223,6 +255,7 @@ export function createChatStorage(idbOverride?: IDBFactory | null): ChatStorageC
     role: ChatRole,
     content: string,
     timestamp = Date.now(),
+    metadata?: ChatMessageMetadata,
   ): Promise<StorageOperationResult<Conversation | null>> => {
     const cleanContent = sanitizeMessageText(content);
     if (!cleanContent) {
@@ -246,6 +279,11 @@ export function createChatStorage(idbOverride?: IDBFactory | null): ChatStorageC
         content: cleanContent,
         createdAt: timestamp,
         order: nextOrder,
+        ...(metadata?.detectedLanguage ? { detectedLanguage: metadata.detectedLanguage } : {}),
+        ...(metadata?.subjectScope ? { subjectScope: metadata.subjectScope } : {}),
+        ...(metadata?.scopeKind ? { scopeKind: metadata.scopeKind } : {}),
+        ...(metadata?.provenance && metadata.provenance.length > 0 ? { provenance: metadata.provenance } : {}),
+        ...(metadata?.references && metadata.references.length > 0 ? { references: metadata.references } : {}),
       };
 
       const isDefaultTitle = existing.title === 'New Science Chat' && role === 'user' && existing.messages.length === 0;

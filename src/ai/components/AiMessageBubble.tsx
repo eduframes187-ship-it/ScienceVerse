@@ -1,4 +1,5 @@
-import { Atom, Info, User } from 'lucide-react';
+import { ArrowUpRight, Atom, Info, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ChatMessage } from '../types';
 import { parseFormattedBlocks, type InlineToken } from '../scientificFormatter';
 import { MathFormula } from '../../components/MathFormula';
@@ -88,6 +89,35 @@ export function AiMessageBubble({ message }: AiMessageBubbleProps) {
           {timeLabel && <span>{timeLabel}</span>}
         </div>
 
+        {!isUser &&
+          ((message.provenance && message.provenance.length > 0) ||
+            (message.detectedLanguage && message.detectedLanguage.code !== 'en')) && (
+            <div className="mb-2 flex flex-wrap items-center gap-1">
+              {message.provenance?.map((tag, idx) => (
+                <span
+                  key={`${message.id}-prov-${idx}`}
+                  className={cn(
+                    'rounded-full border px-2 py-0.5 text-[9.5px] font-semibold',
+                    tag.kind === 'calculated'
+                      ? 'border-[#78977D]/55 bg-[#78977D]/15 text-[#27462C] dark:text-[#A9C7AD]'
+                      : tag.kind === 'retrieved'
+                        ? 'border-[#718C9B]/55 bg-[#718C9B]/15 text-[#294352] dark:text-[#9BB4C2]'
+                        : tag.kind === 'redirect' || tag.kind === 'clarification'
+                          ? 'border-[#B58261]/55 bg-[#B58261]/15 text-[#66412A] dark:text-[#D1A284]'
+                          : 'border-[#C8C3B8] bg-[#E8E4DA] text-[#525960] dark:border-[#3D464E] dark:bg-[#242A30] dark:text-[#ABA599]',
+                  )}
+                >
+                  {tag.label}
+                </span>
+              ))}
+              {message.detectedLanguage && message.detectedLanguage.code !== 'en' && (
+                <span className="rounded-full border border-[#82799B]/45 bg-[#82799B]/15 px-2 py-0.5 text-[9.5px] font-semibold text-[#473E5E] dark:text-[#BDB5D4]">
+                  {message.detectedLanguage.label} ({Math.round(message.detectedLanguage.confidence * 100)}%)
+                </span>
+              )}
+            </div>
+          )}
+
         <div className="space-y-2 leading-relaxed">
           {blocks.map((block, bIdx) => {
             const key = `${message.id}-blk-${bIdx}`;
@@ -126,6 +156,26 @@ export function AiMessageBubble({ message }: AiMessageBubbleProps) {
             }
           })}
         </div>
+
+        {!isUser && message.references && message.references.length > 0 && (
+          <div className="mt-2.5 border-t border-[#C8C3B8]/80 pt-2 dark:border-[#3D464E]">
+            <p className="mb-1.5 text-[9.5px] font-bold uppercase tracking-wider text-[#525960] dark:text-[#ABA599]">
+              Verified ScienceVerse Resources
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {message.references.map((ref, rIdx) => (
+                <Link
+                  key={`${message.id}-ref-${rIdx}`}
+                  to={ref.route}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#C8C3B8] bg-[#E8E4DA] px-2 py-1 text-[10.5px] font-semibold text-[#242A30] transition-colors hover:border-[#78977D] hover:text-[#303C36] dark:border-[#3D464E] dark:bg-[#242A30] dark:text-[#EAE6DC] dark:hover:border-[#9BB59F]"
+                >
+                  <span>{ref.title}</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0 opacity-75" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {isUser && (

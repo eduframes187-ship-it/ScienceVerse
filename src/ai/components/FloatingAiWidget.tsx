@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Atom } from 'lucide-react';
 import { defaultChatStorage } from '../chatStorage';
-import type { Conversation } from '../types';
+import { askScienceVerseAi } from '../engine/askScienceVerseAi';
+import type { ChatMessage, ChatMessageMetadata, Conversation } from '../types';
 import { AiConversationDrawer } from './AiConversationDrawer';
 
 const DRAWER_ID = 'scienceverse-ai-drawer';
@@ -108,39 +109,49 @@ export function FloatingAiWidget() {
   const handleSendMessage = async (content: string) => {
     setIsSaving(true);
     let targetId = activeId;
+    let historySnapshot: ChatMessage[] = activeConversation?.messages ?? [];
 
     if (!targetId) {
       const created = await defaultChatStorage.createConversation();
       targetId = created.data.id;
+      historySnapshot = created.data.messages;
       setConversations((prev) => [created.data, ...prev]);
       setActiveId(targetId);
     }
 
-    const userRes = await defaultChatStorage.appendMessage(targetId, 'user', content, Date.now());
+    const userTimestamp = Date.now();
+    const userRes = await defaultChatStorage.appendMessage(targetId, 'user', content, userTimestamp);
     setStorageAvailable(userRes.storageAvailable);
 
+    const updatedHistory = userRes.ok && userRes.data ? userRes.data.messages : historySnapshot;
+    const aiResponse = askScienceVerseAi({ prompt: content, history: updatedHistory });
+    const aiMeta: ChatMessageMetadata = {
+      detectedLanguage: aiResponse.detectedLanguage,
+      subjectScope: aiResponse.subjectScope,
+      scopeKind: aiResponse.scopeKind,
+      provenance: aiResponse.provenance,
+      references: aiResponse.references,
+    };
+
     if (userRes.ok && userRes.data) {
-      const updated = userRes.data;
-      // Add an explicit honest Phase 1 status notice once per conversation (no invented AI response)
-      const hasNotice = updated.messages.some((m) => m.role === 'system');
-      if (!hasNotice) {
-        const noticeRes = await defaultChatStorage.appendMessage(
-          targetId,
-          'system',
-          'Saved locally in IndexedDB. Automated Biology, Chemistry & Physics AI reasoning will connect in Phase 2.',
-          Date.now() + 1,
+      const aiRes = await defaultChatStorage.appendMessage(
+        targetId,
+        'assistant',
+        aiResponse.content,
+        Date.now() + 1,
+        aiMeta,
+      );
+      if (aiRes.ok && aiRes.data) {
+        const latestConv = aiRes.data;
+        setConversations((prev) =>
+          [latestConv, ...prev.filter((c) => c.id !== targetId)].sort((a, b) => b.updatedAt - a.updatedAt),
         );
-        if (noticeRes.ok && noticeRes.data) {
-          const withNotice = noticeRes.data;
-          setConversations((prev) =>
-            [withNotice, ...prev.filter((c) => c.id !== targetId)].sort((a, b) => b.updatedAt - a.updatedAt),
-          );
-          setIsSaving(false);
-          return;
-        }
+        setIsSaving(false);
+        return;
       }
+      const userOnlyConv = userRes.data;
       setConversations((prev) =>
-        [updated, ...prev.filter((c) => c.id !== targetId)].sort((a, b) => b.updatedAt - a.updatedAt),
+        [userOnlyConv, ...prev.filter((c) => c.id !== targetId)].sort((a, b) => b.updatedAt - a.updatedAt),
       );
     } else {
       // Fallback in-memory session state if IndexedDB is blocked
@@ -149,17 +160,26 @@ export function FloatingAiWidget() {
         prev.map((c) => {
           if (c.id !== targetId) return c;
           const nextOrder = c.messages.length > 0 ? Math.max(...c.messages.map((m) => m.order)) + 1 : 0;
+          const now = Date.now();
           return {
             ...c,
-            updatedAt: Date.now(),
+            updatedAt: now + 1,
             messages: [
               ...c.messages,
               {
-                id: `mem-${Date.now()}`,
+                id: `mem-${now}-u`,
                 role: 'user',
                 content,
-                createdAt: Date.now(),
+                createdAt: now,
                 order: nextOrder,
+              },
+              {
+                id: `mem-${now}-a`,
+                role: 'assistant',
+                content: aiResponse.content,
+                createdAt: now + 1,
+                order: nextOrder + 1,
+                ...aiMeta,
               },
             ],
           };
