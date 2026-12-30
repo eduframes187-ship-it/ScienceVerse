@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Instagram, ShieldCheck, Youtube } from 'lucide-react';
+import { CALCULATOR_COUNTS } from '../calculators/counts';
 import { Logo } from './Logo';
 
 export function Footer() {
@@ -114,7 +115,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/tools/calculators" className="hover:text-[#EAE6DC]">
-                  Scientific Calculators (37)
+                  Scientific Calculators ({CALCULATOR_COUNTS.total})
                 </Link>
               </li>
             </ul>
