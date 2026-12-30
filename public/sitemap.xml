@@ -150,4 +150,54 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/biology/cell-division-mitosis-and-meiosis</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/biology/biomolecules-atp-and-enzyme-catalysis</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/chemistry/periodic-trends-and-electron-configuration</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/chemistry/chemical-equilibrium-and-le-chatelier</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/chemistry/redox-reactions-and-electrochemistry</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/chemistry/organic-chemistry-hydrocarbons-and-functional-groups</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/physics/units-measurement-and-kinematics</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/physics/harmonic-motion-waves-and-sound</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/physics/magnetism-and-electromagnetic-induction</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://scienceverse-rosy.vercel.app/topic/physics/heat-specific-heat-and-thermodynamics</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

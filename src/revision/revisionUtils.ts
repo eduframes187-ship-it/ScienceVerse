@@ -1,4 +1,6 @@
-import type { SubjectId } from '../types/science';
+import type { DifficultyLevel, SubjectId } from '../types/science';
+
+export type FlashcardKind = 'Definition' | 'Concept' | 'Formula' | 'Application';
 
 export interface FlashcardItem {
   id: string;
@@ -7,6 +9,8 @@ export interface FlashcardItem {
   front: string;
   back: string;
   hint?: string;
+  difficulty?: DifficultyLevel;
+  cardType?: FlashcardKind;
 }
 
 export interface SpacedRepetitionState {

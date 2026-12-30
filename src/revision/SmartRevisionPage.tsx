@@ -154,9 +154,11 @@ export function SmartRevisionPage() {
           ) : (
             <div className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="cyan" className="capitalize">{activeCard.subject}</Badge>
                   <Badge variant="neutral">{activeCard.topic}</Badge>
+                  {activeCard.cardType && <Badge variant="blue">{activeCard.cardType}</Badge>}
+                  {activeCard.difficulty && <Badge variant="emerald">{activeCard.difficulty}</Badge>}
                 </div>
                 <span className="font-mono text-[#525960] dark:text-[#ABA599]">
                   {activeSrs ? `Next due: ${activeSrs.nextReviewIso} (${activeSrs.intervalDays}d)` : 'New card'}

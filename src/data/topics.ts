@@ -1,6 +1,7 @@
 import type { TopicItem } from '../types/science';
+import { EXPANDED_TOPICS } from './topicsExpansion.ts';
 
-export const TOPICS: TopicItem[] = [
+const CORE_TOPICS: TopicItem[] = [
   // BIOLOGY
   {
     id: 'bio-cell-structure',
@@ -832,6 +833,8 @@ export const TOPICS: TopicItem[] = [
     popular: false,
   },
 ];
+
+export const TOPICS: TopicItem[] = [...CORE_TOPICS, ...EXPANDED_TOPICS];
 
 export function findTopic(subject: string, slug: string): TopicItem | undefined {
   return TOPICS.find((topic) => topic.subject === subject && topic.slug === slug);
