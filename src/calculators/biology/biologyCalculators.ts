@@ -1,5 +1,5 @@
 import type { CalculatorDefinition } from '../types.ts';
-import { formatSci, parseNonNegativeNumber, parsePositiveNumber } from '../utils.ts';
+import { checkFiniteOutput, formatSci, parseNonNegativeNumber, parsePositiveNumber } from '../utils.ts';
 
 const LENGTH_TO_MICROMETERS: Record<string, number> = {
   mm: 1000,
@@ -27,8 +27,8 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
     ],
     assumptions: 'Standard WHO adult screening index; does not directly distinguish muscle mass from adipose tissue.',
     fields: [
-      { name: 'mass', label: 'Body Mass (m)', type: 'number', unit: 'kg', defaultValue: '68', min: '0.1', step: '0.1' },
-      { name: 'height', label: 'Height (h)', type: 'number', unit: 'cm or m', defaultValue: '175', min: '0.1', step: '0.1' },
+      { name: 'mass', label: 'Body Mass (m)', type: 'number', unit: 'kg', defaultValue: '68', min: '0.1', step: 'any' },
+      { name: 'height', label: 'Height (h)', type: 'number', unit: 'cm', defaultValue: '175', min: '0.1', step: 'any', getUnit: (inputs) => inputs.heightUnit || 'cm' },
       {
         name: 'heightUnit',
         label: 'Height Unit',
@@ -55,6 +55,8 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       if (heightM <= 0) return { ok: false, error: 'Height in meters must be greater than 0.' };
 
       const bmi = mRes.value / (heightM * heightM);
+      const bmiCheck = checkFiniteOutput(bmi, 'BMI');
+      if (!bmiCheck.ok) return bmiCheck;
       let category = 'Normal weight (18.5–24.9)';
       if (bmi < 18.5) category = 'Underweight (< 18.5)';
       else if (bmi >= 25 && bmi < 30) category = 'Overweight (25.0–29.9)';
@@ -100,7 +102,7 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
           { value: 'q2', label: 'Homozygous recessive frequency (q²)' },
         ],
       },
-      { name: 'value', label: 'Input Frequency', type: 'number', unit: '0–1', defaultValue: '0.7', min: '0', step: '0.01' },
+      { name: 'value', label: 'Input Frequency', type: 'number', unit: '0–1', defaultValue: '0.7', min: '0', step: 'any', getLabel: (inputs) => (inputs.mode || 'p') === 'q2' ? 'Homozygous Recessive Frequency (q²)' : 'Dominant Allele Frequency (p)' },
     ],
     presets: [
       { label: 'p = 0.70', values: { mode: 'p', value: '0.7' } },
@@ -224,8 +226,9 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       { symbol: 'I', meaning: 'Measured image size', unit: 'mm or µm' },
       { symbol: 'A', meaning: 'Actual specimen size', unit: 'mm, µm, or nm' },
     ],
+    assumptions: 'Geometric optical magnification assuming undistorted flat specimen measurement.',
     fields: [
-      { name: 'imageSize', label: 'Image Size', type: 'number', unit: 'value', defaultValue: '25', min: '0.0001', step: 'any' },
+      { name: 'imageSize', label: 'Image Size', type: 'number', unit: 'mm', defaultValue: '25', min: '0.0001', step: 'any', getUnit: (inputs) => (inputs.imageUnit === 'um' ? 'µm' : 'mm') },
       {
         name: 'imageUnit',
         label: 'Image Unit',
@@ -236,7 +239,7 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
           { value: 'um', label: 'Micrometers (µm)' },
         ],
       },
-      { name: 'actualSize', label: 'Actual Specimen Size', type: 'number', unit: 'value', defaultValue: '50', min: '0.0001', step: 'any' },
+      { name: 'actualSize', label: 'Actual Specimen Size', type: 'number', unit: 'µm', defaultValue: '50', min: '0.0001', step: 'any', getUnit: (inputs) => (inputs.actualUnit === 'um' ? 'µm' : inputs.actualUnit || 'µm') },
       {
         name: 'actualUnit',
         label: 'Actual Unit',
@@ -251,6 +254,7 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
     ],
     presets: [
       { label: '25 mm image / 50 µm cell', values: { imageSize: '25', imageUnit: 'mm', actualSize: '50', actualUnit: 'um' } },
+      { label: '30 mm EM image / 120 nm virus', values: { imageSize: '30', imageUnit: 'mm', actualSize: '120', actualUnit: 'nm' } },
     ],
     calculate: (inputs) => {
       const imgRes = parsePositiveNumber(inputs.imageSize, 'Image Size');
@@ -261,6 +265,14 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       const imgUm = imgRes.value * (LENGTH_TO_MICROMETERS[inputs.imageUnit || 'mm'] ?? 1000);
       const actUm = actRes.value * (LENGTH_TO_MICROMETERS[inputs.actualUnit || 'um'] ?? 1);
       const mag = imgUm / actUm;
+      for (const [label, val] of [
+        ['Image Size (µm)', imgUm],
+        ['Actual Size (µm)', actUm],
+        ['Magnification', mag],
+      ] as const) {
+        const check = checkFiniteOutput(val, label);
+        if (!check.ok) return check;
+      }
 
       return {
         ok: true,
@@ -295,6 +307,10 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       { name: 'm1', label: 'Initial Magnification (M₁)', type: 'number', unit: '×', defaultValue: '100', min: '1', step: 'any' },
       { name: 'm2', label: 'New Magnification (M₂)', type: 'number', unit: '×', defaultValue: '400', min: '1', step: 'any' },
     ],
+    presets: [
+      { label: '100× → 400× (1.8 mm FOV)', values: { fov1: '1.8', m1: '100', m2: '400' } },
+      { label: '40× → 1000× oil (4.5 mm FOV)', values: { fov1: '4.5', m1: '40', m2: '1000' } },
+    ],
     calculate: (inputs) => {
       const fovRes = parsePositiveNumber(inputs.fov1, 'Known FOV₁');
       if (!fovRes.ok) return fovRes;
@@ -305,6 +321,8 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
 
       const fov2Mm = fovRes.value * (m1Res.value / m2Res.value);
       const fov2Um = fov2Mm * 1000;
+      const fovCheck = checkFiniteOutput(fov2Um, 'New Field of View');
+      if (!fovCheck.ok) return fovCheck;
 
       return {
         ok: true,
@@ -338,6 +356,10 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       { name: 'time', label: 'Elapsed Time (t)', type: 'number', unit: 'hours', defaultValue: '4', min: '0', step: 'any' },
       { name: 'genTime', label: 'Generation Time (g)', type: 'number', unit: 'hours', defaultValue: '0.5', min: '0.01', step: 'any' },
     ],
+    presets: [
+      { label: 'E. coli (4 h, g = 0.5 h)', values: { n0: '100', time: '4', genTime: '0.5' } },
+      { label: 'HeLa cells (72 h, g = 24 h)', values: { n0: '1000', time: '72', genTime: '24' } },
+    ],
     calculate: (inputs) => {
       const n0Res = parsePositiveNumber(inputs.n0, 'Initial Cell Count');
       if (!n0Res.ok) return n0Res;
@@ -347,7 +369,18 @@ export const BIOLOGY_CALCULATORS: CalculatorDefinition[] = [
       if (!gRes.ok) return gRes;
 
       const generations = tRes.value / gRes.value;
+      const genCheck = checkFiniteOutput(generations, 'Number of Doublings');
+      if (!genCheck.ok) return genCheck;
+
       const finalCount = n0Res.value * Math.pow(2, generations);
+      const countCheck = checkFiniteOutput(finalCount, 'Final Cell Count N(t)');
+      if (!countCheck.ok) {
+        return {
+          ok: false,
+          error:
+            'Calculated Final Cell Count exceeds finite numerical range (exponential overflow — more than ~1023 doublings). Reduce elapsed time or increase generation time.',
+        };
+      }
 
       return {
         ok: true,

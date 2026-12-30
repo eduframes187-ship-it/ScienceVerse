@@ -20,12 +20,12 @@ export type FormulaParseResult =
     };
 
 /**
- * Parses standard chemical formulas with nested parentheses, e.g. H2O, C6H12O6, Ca(OH)2, Fe2(SO4)3.
+ * Parses standard chemical formulas with nested parentheses and hydrate adducts,
+ * e.g. H2O, C6H12O6, Ca(OH)2, Fe2(SO4)3, CuSO4·5H2O, Na2CO3•10H2O, MgSO4*7H2O.
  */
-export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
-  const formula = rawFormula.trim().replace(/\s+/g, '');
+function parseFormulaSegment(formula: string): { ok: true; counts: Record<string, number> } | { ok: false; error: string } {
   if (!formula) {
-    return { ok: false, error: 'Please enter a chemical formula such as H2O or C6H12O6.' };
+    return { ok: false, error: 'Formula segment cannot be empty.' };
   }
 
   let idx = 0;
@@ -48,8 +48,12 @@ export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
         if (idx >= formula.length || formula[idx] !== closing) {
           return `Unclosed "${ch}" bracket in formula.`;
         }
+        if (Object.keys(inner).length === 0) {
+          return `Empty "${ch}${closing}" group is not allowed in chemical formulas.`;
+        }
         idx += 1;
         const mult = parseMultiplier();
+        if (typeof mult === 'string') return mult;
         for (const [sym, cnt] of Object.entries(inner)) {
           counts[sym] = (counts[sym] ?? 0) + cnt * mult;
         }
@@ -67,6 +71,7 @@ export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
           return `Unknown element symbol "${sym}". Check capitalization (e.g., NaCl, Fe2O3).`;
         }
         const mult = parseMultiplier();
+        if (typeof mult === 'string') return mult;
         counts[sym] = (counts[sym] ?? 0) + mult;
         continue;
       }
@@ -77,14 +82,17 @@ export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
     return counts;
   }
 
-  function parseMultiplier(): number {
+  function parseMultiplier(): number | string {
     const start = idx;
     while (idx < formula.length && formula[idx] >= '0' && formula[idx] <= '9') {
       idx += 1;
     }
     if (idx === start) return 1;
     const parsed = Number(formula.slice(start, idx));
-    return parsed > 0 ? parsed : 1;
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      return `Subscript multiplier must be a positive integer greater than 0 (found "${formula.slice(start, idx)}").`;
+    }
+    return parsed;
   }
 
   const result = parseGroup();
@@ -94,8 +102,61 @@ export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
   if (idx < formula.length) {
     return { ok: false, error: `Unexpected closing bracket "${formula[idx]}".` };
   }
+  if (Object.keys(result).length === 0) {
+    return { ok: false, error: 'Formula must contain at least one valid chemical element.' };
+  }
 
-  const entries = Object.entries(result);
+  return { ok: true, counts: result };
+}
+
+export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
+  const formula = rawFormula.trim().replace(/\s+/g, '');
+  if (!formula) {
+    return { ok: false, error: 'Please enter a chemical formula such as H2O, C6H12O6, or CuSO4·5H2O.' };
+  }
+
+  const segments = formula.split(/[·•*]/);
+  if (segments.some((s) => s.length === 0)) {
+    return {
+      ok: false,
+      error: `Invalid hydrate notation "${rawFormula.trim()}". Use format like CuSO4·5H2O without empty adduct segments.`,
+    };
+  }
+
+  const combinedCounts: Record<string, number> = {};
+
+  for (const segment of segments) {
+    const leadingMatch = segment.match(/^(\d+)(.+)$/);
+    let multiplier = 1;
+    let body = segment;
+
+    if (leadingMatch) {
+      if (segments.length === 1) {
+        return {
+          ok: false,
+          error: `Unexpected leading coefficient "${leadingMatch[1]}" in chemical formula "${segment}".`,
+        };
+      }
+      const parsedMult = Number(leadingMatch[1]);
+      if (!Number.isInteger(parsedMult) || parsedMult <= 0) {
+        return {
+          ok: false,
+          error: `Hydrate multiplier must be a positive integer greater than 0 (found "${leadingMatch[1]}" in "${segment}").`,
+        };
+      }
+      multiplier = parsedMult;
+      body = leadingMatch[2];
+    }
+
+    const parsedSeg = parseFormulaSegment(body);
+    if (!parsedSeg.ok) return parsedSeg;
+
+    for (const [sym, cnt] of Object.entries(parsedSeg.counts)) {
+      combinedCounts[sym] = (combinedCounts[sym] ?? 0) + cnt * multiplier;
+    }
+  }
+
+  const entries = Object.entries(combinedCounts);
   if (entries.length === 0) {
     return { ok: false, error: 'Formula must contain at least one valid chemical element.' };
   }
@@ -113,6 +174,10 @@ export function parseChemicalFormula(rawFormula: string): FormulaParseResult {
       subtotalMass,
     };
   });
+
+  if (!Number.isFinite(totalMass)) {
+    return { ok: false, error: 'Calculated molar mass exceeds finite numerical limits.' };
+  }
 
   return { ok: true, totalMass, elements };
 }
