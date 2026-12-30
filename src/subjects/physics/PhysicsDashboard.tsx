@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom';
 import { Activity, Cpu } from 'lucide-react';
 import { PHYSICS_CATEGORIES, SUBJECT_META } from '../../data/subjects';
-import { PHYSICS_CALCULATORS } from '../../calculators';
-import { TOPICS } from '../../data/topics';
+import { PHYSICS_CALCULATOR_SUMMARIES } from '../../calculators/calculatorMetadata';
+import { TOPIC_SUMMARIES } from '../../data/topicSummaries';
 import { SubjectDashboardTemplate } from '../../components/SubjectDashboardTemplate';
 import { Badge } from '../../components/Badge';
 
 export function PhysicsDashboard() {
-  const physicsTopics = TOPICS.filter((t) => t.subject === 'physics');
+  const physicsTopics = TOPIC_SUMMARIES.filter((t) => t.subject === 'physics');
 
   return (
     <SubjectDashboardTemplate
       meta={SUBJECT_META.physics}
       categories={PHYSICS_CATEGORIES}
       topics={physicsTopics}
-      calculators={PHYSICS_CALCULATORS}
+      calculators={PHYSICS_CALCULATOR_SUMMARIES}
       sidebarFooter={
         <div className="space-y-2 text-xs text-[#525960] dark:text-[#ABA599]">
           <p className="font-semibold text-[#242A30] dark:text-[#EAE6DC]">Quick Physics Links</p>

@@ -1,9 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { querySearchIndex } from '../data/searchIndex';
+import type { SearchEntry } from '../types/science';
 import { Badge } from './Badge';
 import { cn } from '../utils/cn';
+
+type QuerySearchFn = (query: string) => SearchEntry[];
+
+let cachedQueryFn: QuerySearchFn | null = null;
+let pendingSearchLoad: Promise<QuerySearchFn> | null = null;
+
+function loadSearchModule(): Promise<QuerySearchFn> {
+  if (cachedQueryFn) return Promise.resolve(cachedQueryFn);
+  if (!pendingSearchLoad) {
+    pendingSearchLoad = import('../data/searchIndex').then((mod) => {
+      cachedQueryFn = (q: string) => mod.querySearchIndex(q);
+      return cachedQueryFn;
+    });
+  }
+  return pendingSearchLoad;
+}
 
 interface GlobalSearchProps {
   placeholder?: string;
@@ -29,26 +45,35 @@ export function GlobalSearch({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [searchFn, setSearchFn] = useState<QuerySearchFn | null>(() => cachedQueryFn);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const ensureSearchLoaded = useCallback(() => {
+    if (searchFn) return;
+    void loadSearchModule().then((fn) => {
+      setSearchFn(() => fn);
+    });
+  }, [searchFn]);
+
   const suggestions = useMemo(() => {
-    if (!query.trim()) return [];
-    return querySearchIndex(query).slice(0, 7);
-  }, [query]);
+    if (!query.trim() || !searchFn) return [];
+    return searchFn(query).slice(0, 7);
+  }, [query, searchFn]);
 
   useEffect(() => {
     if (!enableShortcut) return;
     const handleKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        ensureSearchLoaded();
         inputRef.current?.focus();
         setOpen(true);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [enableShortcut]);
+  }, [enableShortcut, ensureSearchLoaded]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -119,11 +144,16 @@ export function GlobalSearch({
           type="search"
           value={query}
           onChange={(e) => {
+            ensureSearchLoaded();
             setQuery(e.target.value);
             setOpen(true);
             setActiveIndex(-1);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            ensureSearchLoaded();
+            setOpen(true);
+          }}
+          onMouseEnter={ensureSearchLoaded}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label="Search SCIENCEVERSE"
@@ -215,6 +245,10 @@ export function GlobalSearch({
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </>
+          ) : !searchFn ? (
+            <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+              Loading search index…
+            </div>
           ) : (
             <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
               No direct matches found for “{query.trim()}”. Press Enter to open full search.

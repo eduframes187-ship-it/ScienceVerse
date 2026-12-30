@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CALCULATOR_COUNTS } from '../../calculators/counts.ts';
 import { TOPICS } from '../../data/topics.ts';
+import { TOPIC_SUMMARIES } from '../../data/topicSummaries.ts';
 import { PUBLIC_SITEMAP_PATHS, resolveSeoMetadata, SITE_ORIGIN } from '../seoConfig.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -52,6 +54,24 @@ test('index.html and SeoManager metadata avoid duplicate canonical tags and acci
   assert.ok(!/content="[^"]*noindex/i.test(html), 'Accidental noindex detected in index.html');
   assert.ok(html.includes('property="og:title"'));
   assert.ok(html.includes('property="og:description"'));
+  assert.ok(
+    html.includes(`${CALCULATOR_COUNTS.total} verified calculators`),
+    `index.html must reference ${CALCULATOR_COUNTS.total} verified calculators`,
+  );
+  assert.ok(
+    !html.includes('37 verified calculators'),
+    'Stale 37 verified calculators string must not return to index.html',
+  );
+  assert.match(html, /name="description"[\s\S]*?42 verified calculators/);
+  assert.match(html, /property="og:description"[\s\S]*?42 verified calculators/);
+  assert.match(html, /name="twitter:description"[\s\S]*?42 verified calculators/);
+
+  for (const t of TOPIC_SUMMARIES) {
+    const topicMeta = resolveSeoMetadata(`/topic/${t.subject}/${t.slug}`);
+    assert.equal(topicMeta.robots, 'index, follow');
+    assert.ok(topicMeta.title.includes(t.title));
+    assert.equal(topicMeta.description, t.summary);
+  }
 
   const seenTitles = new Set<string>();
   const seenDescriptions = new Set<string>();

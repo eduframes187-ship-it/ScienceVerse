@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Calculator, Search } from 'lucide-react';
-import type { CategoryInfo, SubjectMeta, TopicItem } from '../types/science';
-import type { CalculatorDefinition } from '../calculators/types';
+import type { CategoryInfo, SubjectMeta, TopicSummary } from '../types/science';
+import type { CalculatorSummary } from '../calculators/types';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { Badge } from './Badge';
 import { TopicCard } from './TopicCard';
@@ -11,8 +11,8 @@ import { MathFormula } from './MathFormula';
 interface SubjectDashboardTemplateProps {
   meta: SubjectMeta;
   categories: CategoryInfo[];
-  topics: TopicItem[];
-  calculators: CalculatorDefinition[];
+  topics: TopicSummary[];
+  calculators: CalculatorSummary[];
   featuredSection?: ReactNode;
   extraSection?: ReactNode;
   sidebarFooter?: ReactNode;

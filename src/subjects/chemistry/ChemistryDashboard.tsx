@@ -1,21 +1,21 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Atom, FlaskConical, Table2 } from 'lucide-react';
 import { CHEMISTRY_CATEGORIES, SUBJECT_META } from '../../data/subjects';
-import { CHEMISTRY_CALCULATORS } from '../../calculators';
-import { TOPICS } from '../../data/topics';
+import { CHEMISTRY_CALCULATOR_SUMMARIES } from '../../calculators/calculatorMetadata';
+import { TOPIC_SUMMARIES } from '../../data/topicSummaries';
 import { SubjectDashboardTemplate } from '../../components/SubjectDashboardTemplate';
 import { Badge } from '../../components/Badge';
 import { PeriodicTableExplorer } from './PeriodicTableExplorer';
 
 export function ChemistryDashboard() {
-  const chemistryTopics = TOPICS.filter((t) => t.subject === 'chemistry');
+  const chemistryTopics = TOPIC_SUMMARIES.filter((t) => t.subject === 'chemistry');
 
   return (
     <SubjectDashboardTemplate
       meta={SUBJECT_META.chemistry}
       categories={CHEMISTRY_CATEGORIES}
       topics={chemistryTopics}
-      calculators={CHEMISTRY_CALCULATORS}
+      calculators={CHEMISTRY_CALCULATOR_SUMMARIES}
       sidebarFooter={
         <div className="space-y-2 text-xs text-[#525960] dark:text-[#ABA599]">
           <p className="font-semibold text-[#242A30] dark:text-[#EAE6DC]">Quick Chemistry Links</p>
@@ -29,7 +29,7 @@ export function ChemistryDashboard() {
             to="/tools/calculators?subject=chemistry"
             className="block text-[#385362] hover:underline dark:text-[#9BB4C2]"
           >
-            Chemistry Calculators (11) →
+            Chemistry Calculators ({CHEMISTRY_CALCULATOR_SUMMARIES.length}) →
           </Link>
           <Link
             to="/explorer-3d?model=mol-benzene"
