@@ -1,12 +1,18 @@
-import { ArrowUpRight, Atom, Info, User } from 'lucide-react';
+import { ArrowUpRight, Atom, Info, Pause, Play, Square, User, Volume2, VolumeX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ChatMessage } from '../types';
 import { parseFormattedBlocks, type InlineToken } from '../scientificFormatter';
+import type { SpeechSynthesisSnapshot } from '../voice/speechSynthesisService';
 import { MathFormula } from '../../components/MathFormula';
 import { cn } from '../../utils/cn';
 
 interface AiMessageBubbleProps {
   message: ChatMessage;
+  speechState?: SpeechSynthesisSnapshot;
+  onSpeakMessage?: (messageId: string, content: string) => void;
+  onPauseSpeech?: () => void;
+  onResumeSpeech?: () => void;
+  onStopSpeech?: () => void;
 }
 
 function renderInlineTokens(tokens: InlineToken[], keyPrefix: string) {
@@ -45,9 +51,23 @@ function formatMessageTime(ts: number): string {
   }
 }
 
-export function AiMessageBubble({ message }: AiMessageBubbleProps) {
+export function AiMessageBubble({
+  message,
+  speechState,
+  onSpeakMessage,
+  onPauseSpeech,
+  onResumeSpeech,
+  onStopSpeech,
+}: AiMessageBubbleProps) {
   const blocks = parseFormattedBlocks(message.content);
   const timeLabel = formatMessageTime(message.createdAt);
+  const isActiveSpeechMessage = Boolean(
+    speechState &&
+      speechState.activeMessageId === message.id &&
+      (speechState.status === 'speaking' || speechState.status === 'paused'),
+  );
+  const isSpeakingThis = isActiveSpeechMessage && speechState?.status === 'speaking';
+  const isPausedThis = isActiveSpeechMessage && speechState?.status === 'paused';
 
   if (message.role === 'system') {
     return (
@@ -174,6 +194,62 @@ export function AiMessageBubble({ message }: AiMessageBubbleProps) {
                 </Link>
               ))}
             </div>
+          </div>
+        )}
+
+        {!isUser && speechState && onSpeakMessage && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#C8C3B8]/70 pt-2 dark:border-[#3D464E]/80">
+            {!speechState.isSupported ? (
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#525960] dark:text-[#ABA599]">
+                <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                <span>Read aloud unavailable in this browser</span>
+              </span>
+            ) : isActiveSpeechMessage ? (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Speech playback controls">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#78977D]/50 bg-[#78977D]/15 px-2 py-0.5 text-[10px] font-semibold text-[#27462C] dark:text-[#A9C7AD]">
+                  <Volume2 className="h-3 w-3" />
+                  <span>{isPausedThis ? 'Paused' : 'Speaking'}</span>
+                </span>
+                {speechState.supportsPauseResume && (isSpeakingThis ? onPauseSpeech : onResumeSpeech) && (
+                  <button
+                    type="button"
+                    onClick={isSpeakingThis ? onPauseSpeech : onResumeSpeech}
+                    aria-label={isSpeakingThis ? 'Pause reading aloud' : 'Resume reading aloud'}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2 py-1 text-[10.5px] font-semibold text-[#242A30] hover:border-[#78977D] dark:border-[#3D464E] dark:bg-[#242A30] dark:text-[#EAE6DC]"
+                  >
+                    {isSpeakingThis ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                    <span>{isSpeakingThis ? 'Pause' : 'Resume'}</span>
+                  </button>
+                )}
+                {onStopSpeech && (
+                  <button
+                    type="button"
+                    onClick={onStopSpeech}
+                    aria-label="Stop reading aloud"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#B97C72]/60 bg-[#EDE0DD] px-2 py-1 text-[10.5px] font-semibold text-[#7A352E] hover:bg-[#B97C72]/20 dark:border-[#B97C72]/45 dark:bg-[#3D2C2A] dark:text-[#E3C1BB]"
+                  >
+                    <Square className="h-3 w-3 fill-current" />
+                    <span>Stop</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSpeakMessage(message.id, message.content)}
+                aria-label="Speak answer aloud"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C8C3B8] bg-[#E8E4DA] px-2.5 py-1 text-[10.5px] font-semibold text-[#242A30] transition-colors hover:border-[#78977D] dark:border-[#3D464E] dark:bg-[#242A30] dark:text-[#EAE6DC] dark:hover:border-[#9BB59F]"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-[#78977D]" />
+                <span>Speak</span>
+              </button>
+            )}
+
+            {isActiveSpeechMessage && speechState.omittedMathNotice && (
+              <span className="text-[10px] text-[#525960] dark:text-[#ABA599]">
+                Complex equations kept on screen
+              </span>
+            )}
           </div>
         )}
       </div>

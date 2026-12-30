@@ -4,6 +4,7 @@ import type {
   LanguageDetectionResult,
   ScienceSubjectScope,
 } from '../types.ts';
+import { CALCULATOR_COUNTS } from '../../calculators/counts.ts';
 import { isValidScienceVerseRoute, type RetrievedKnowledgeItem } from './knowledgeRetriever.ts';
 import type { ScopeClassification } from './scienceScopeGuard.ts';
 import type { SolverBridgeResult } from './solverBridge.ts';
@@ -39,9 +40,19 @@ function getHonestLanguageNotice(lang: LanguageDetectionResult): string | null {
   return null;
 }
 
+function getRefDedupeKey(route: string): string {
+  if (route.startsWith('/tools/calculators?')) {
+    const q = new URLSearchParams(route.slice('/tools/calculators?'.length));
+    const calcId = q.get('calc');
+    if (calcId) return `calc:${calcId}`;
+  }
+  return route;
+}
+
 function addVerifiedRef(list: AiReferenceLink[], candidate: AiReferenceLink): void {
   if (!isValidScienceVerseRoute(candidate.route)) return;
-  if (list.some((item) => item.route === candidate.route)) return;
+  const candidateKey = getRefDedupeKey(candidate.route);
+  if (list.some((item) => getRefDedupeKey(item.route) === candidateKey)) return;
   list.push(candidate);
 }
 
@@ -117,7 +128,7 @@ export function composeScienceResponse(params: {
         'Please include the scientific context or physical quantities alongside your equation — for example: *"Calculate kinetic energy for mass 4 kg and speed 6 m/s"* or *"Solve V = I·R when V = 12 V and R = 24 Ω"*.',
       );
       addVerifiedRef(references, {
-        title: 'Scientific Calculators (37)',
+        title: `Scientific Calculators (${CALCULATOR_COUNTS.total})`,
         route: '/tools/calculators',
         kind: 'Calculator',
         subject: 'interdisciplinary',
