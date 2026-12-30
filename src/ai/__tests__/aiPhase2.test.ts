@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createChatStorage, sanitizeConversation } from '../chatStorage.ts';
@@ -5,7 +7,16 @@ import { askScienceVerseAi } from '../engine/askScienceVerseAi.ts';
 import { isValidScienceVerseRoute, retrieveScienceKnowledge } from '../engine/knowledgeRetriever.ts';
 import { detectQuestionLanguage } from '../engine/languageDetector.ts';
 import { classifyScienceScope } from '../engine/scienceScopeGuard.ts';
-import { runSolverBridge } from '../engine/solverBridge.ts';
+import { runSolverBridge, type SolverBridgeResult } from '../engine/solverBridge.ts';
+import {
+  extractAccelerationMs2,
+  extractLengthMeters,
+  extractMassKg,
+  extractResistanceOhm,
+  extractTimeSeconds,
+  extractVoltageV,
+  parseSciLiteral,
+} from '../engine/solvers/quantityExtractors.ts';
 import type { Conversation } from '../types.ts';
 
 function createBackCompatMockIdb(seedConversations: Conversation[]): IDBFactory {
@@ -421,8 +432,8 @@ test('Phase 2 audit regression suite: pH bases, SI conversions, hydrates, wave s
 });
 
 test('Phase 2 blocker fixes: weak acids/bases/buffers, unit case retrieval, subject isolation & capability honesty', () => {
-  // 1. Weak acid, weak base, and buffer pH refusals (no fabricated strong-electrolyte pH)
-  const weakOrBufferPrompts = [
+  // 1. Weak acid and weak base non-buffer equilibrium refusals (no fabricated strong-electrolyte pH)
+  const weakNonBufferPrompts = [
     'What is the pH of 0.1 M acetic acid?',
     'Calculate the pH of 0.1 M CH3COOH',
     'What is the pH of 0.1 M ethanoic acid?',
@@ -435,11 +446,9 @@ test('Phase 2 blocker fixes: weak acids/bases/buffers, unit case retrieval, subj
     'Calculate the pH of 0.1 M NH4OH',
     'What is the pH of a 0.1 M weak acid?',
     'What is the pH of a 0.1 M weak base?',
-    'Calculate the pH of an acetate buffer 0.1 M',
-    'What is the pH of a buffer solution?',
   ];
 
-  for (const prompt of weakOrBufferPrompts) {
+  for (const prompt of weakNonBufferPrompts) {
     const res = runSolverBridge(prompt);
     assert.equal(res.status, 'error', `Expected unsupported equilibrium error for: ${prompt}`);
     if (res.status === 'error') {
@@ -449,6 +458,16 @@ test('Phase 2 blocker fixes: weak acids/bases/buffers, unit case retrieval, subj
     assert.equal(aiRes.provenance.some((p) => p.kind === 'calculated'), false);
     assert.match(aiRes.content, /Ka\/Kb|equilibrium|buffer composition|not yet supported/i);
   }
+
+  // Buffer queries lacking complete Henderson-Hasselbalch parameters request missing inputs or retrieve buffer resources without fabricating pH
+  const incompleteBufferPrompt = runSolverBridge('Calculate the pH of an acetate buffer 0.1 M');
+  assert.equal(incompleteBufferPrompt.status, 'missing-inputs');
+  if (incompleteBufferPrompt.status === 'missing-inputs') {
+    assert.equal(incompleteBufferPrompt.reference.route, '/tools/calculators?subject=chemistry&calc=chem-buffer-ph');
+  }
+  const conceptualBufferAi = askScienceVerseAi({ prompt: 'What is the pH of a buffer solution?' });
+  assert.equal(conceptualBufferAi.provenance.some((p) => p.kind === 'calculated'), false);
+  assert.ok(conceptualBufferAi.references.some((r) => isValidScienceVerseRoute(r.route)));
 
   // Preserved strong-electrolyte calculations
   const hcl = runSolverBridge('What is the pH of 0.01 M HCl?');
@@ -599,4 +618,537 @@ test('Phase 2 blocker fixes: weak acids/bases/buffers, unit case retrieval, subj
   const bioTranslationNormal = askScienceVerseAi({ prompt: 'How do ribosomes translate mRNA into protein?' });
   assert.equal(bioTranslationNormal.subjectScope, 'biology');
   assert.doesNotMatch(bioTranslationNormal.content, /translation is not yet supported/i);
+});
+
+test('Phase 5 Subgroup 1: AI solverBridge integration for all 5 Phase 4 calculators & safeguards', () => {
+  // 1. phys-heat-thermal (Sensible Q = mcΔT & Latent Q = mL + SI conversions & mode separation)
+  const sensibleSolved = askScienceVerseAi({
+    prompt: 'Calculate sensible heat for 2 kg of water with specific heat capacity 4186 J/(kg·K) heated from 20 °C to 30 °C',
+  });
+  assert.equal(sensibleSolved.subjectScope, 'physics');
+  assert.ok(sensibleSolved.provenance.some((p) => p.kind === 'calculated'));
+  assert.match(sensibleSolved.content, /83720\s*J/);
+  assert.equal(
+    sensibleSolved.references.some((r) => r.route === '/tools/calculators?subject=physics&calc=phys-heat-thermal'),
+    true,
+  );
+
+  const latentSolved = runSolverBridge('Calculate latent heat for 500 g of ice with L = 334 kJ/kg');
+  assert.equal(latentSolved.status, 'solved');
+  if (latentSolved.status === 'solved') {
+    assert.equal(Number(latentSolved.outputs[1].value), 167); // 0.5 kg * 334 kJ/kg = 167 kJ
+    assert.equal(
+      latentSolved.reference.route,
+      '/tools/calculators?subject=physics&calc=phys-heat-thermal&mode=latent',
+    );
+  }
+
+  const heatMissing = runSolverBridge('Calculate sensible heat for 2 kg water');
+  assert.equal(heatMissing.status, 'missing-inputs');
+  if (heatMissing.status === 'missing-inputs') {
+    assert.equal(heatMissing.reference.route, '/tools/calculators?subject=physics&calc=phys-heat-thermal');
+    assert.ok(heatMissing.missingFields.length >= 2);
+  }
+
+  const heatMixedMode = runSolverBridge('Calculate latent heat with specific heat 4186 J/(kg·K) from 20 C to 30 C');
+  assert.equal(heatMixedMode.status, 'error');
+
+  // 2. chem-buffer-ph (Modes A-D, unit conversion, and weak-acid non-buffer separation)
+  const bufferPka = askScienceVerseAi({
+    prompt: 'Calculate buffer pH for pKa = 4.76 with conjugate base [A-] = 0.20 M and weak acid [HA] = 0.10 M',
+  });
+  assert.equal(bufferPka.subjectScope, 'chemistry');
+  assert.ok(bufferPka.provenance.some((p) => p.kind === 'calculated'));
+  assert.ok(Math.abs(Number(bufferPka.content.match(/`([\d.]+)`/)?.[1]) - (4.76 + Math.log10(2))) < 0.01);
+  assert.equal(
+    bufferPka.references.some((r) => r.route === '/tools/calculators?subject=chemistry&calc=chem-buffer-ph'),
+    true,
+  );
+
+  const bufferKa = runSolverBridge('Calculate buffer pH for Ka = 1.8e-5, [A-] = 50 mM, [HA] = 0.10 M');
+  assert.equal(bufferKa.status, 'solved');
+  if (bufferKa.status === 'solved') {
+    const expectedPh = -Math.log10(1.8e-5) + Math.log10(0.05 / 0.1);
+    assert.ok(Math.abs(Number(bufferKa.outputs[1].value) - expectedPh) < 0.005);
+    assert.equal(bufferKa.reference.route, '/tools/calculators?subject=chemistry&calc=chem-buffer-ph&mode=ka');
+  }
+
+  const bufferReqBase = runSolverBridge('Find required conjugate base [A-] for target pH = 5.76, pKa = 4.76, [HA] = 0.10 M');
+  assert.equal(bufferReqBase.status, 'solved');
+  if (bufferReqBase.status === 'solved') {
+    assert.ok(Math.abs(Number(bufferReqBase.outputs[0].value) - 1.0) < 0.005);
+    assert.equal(bufferReqBase.reference.route, '/tools/calculators?subject=chemistry&calc=chem-buffer-ph&mode=base');
+  }
+
+  const bufferInvalid = runSolverBridge('Calculate buffer pH for pKa = 4.76, [A-] = -0.1 M, [HA] = 0.1 M');
+  assert.equal(bufferInvalid.status, 'error');
+
+  // Unbuffered weak acid even WITH Ka must NEVER route to Henderson-Hasselbalch
+  const unbufferedWeakAcidWithKa = runSolverBridge('What is the pH of 0.1 M acetic acid with Ka = 1.8e-5?');
+  assert.equal(unbufferedWeakAcidWithKa.status, 'error');
+  if (unbufferedWeakAcidWithKa.status === 'error') {
+    assert.equal(unbufferedWeakAcidWithKa.reference.route, '/tools/calculators?subject=chemistry&calc=chem-ph');
+  }
+
+  // 3. chem-equilibrium (Kc, Qc, 1:1 ICE, Gibbs K + balancing safeguard)
+  const eqKc = askScienceVerseAi({
+    prompt: 'Calculate equilibrium constant Kc for a = 1, b = 2, c = 1, d = 1 with [A] = 0.5 M, [B] = 0.5 M, [C] = 1.0 M, [D] = 0.5 M',
+  });
+  assert.equal(eqKc.subjectScope, 'chemistry');
+  assert.ok(eqKc.provenance.some((p) => p.kind === 'calculated'));
+  assert.match(eqKc.content, /`4 dimensionless`/);
+  assert.equal(
+    eqKc.references.some((r) => r.route === '/tools/calculators?subject=chemistry&calc=chem-equilibrium'),
+    true,
+  );
+
+  const eqIce = runSolverBridge('Solve ICE table for [A]0 = 1.0 M, [B]0 = 0 M, Kc = 4');
+  assert.equal(eqIce.status, 'solved');
+  if (eqIce.status === 'solved') {
+    assert.equal(Number(eqIce.outputs[0].value), 0.8);
+    assert.equal(Number(eqIce.outputs[1].value), 0.2);
+    assert.equal(Number(eqIce.outputs[2].value), 0.8);
+    assert.equal(eqIce.reference.route, '/tools/calculators?subject=chemistry&calc=chem-equilibrium&mode=ice');
+  }
+
+  const eqGibbs = runSolverBridge('Find equilibrium constant K from ΔG° = -5.708 kJ/mol at 298.15 K');
+  assert.equal(eqGibbs.status, 'solved');
+  if (eqGibbs.status === 'solved') {
+    assert.ok(Math.abs(Number(eqGibbs.outputs[0].value) - 10) < 0.05);
+    assert.equal(eqGibbs.reference.route, '/tools/calculators?subject=chemistry&calc=chem-equilibrium&mode=gibbs');
+  }
+
+  const eqMissing = runSolverBridge('Calculate equilibrium constant Kc for [A] = 0.5 M');
+  assert.equal(eqMissing.status, 'missing-inputs');
+  if (eqMissing.status === 'missing-inputs') {
+    assert.equal(eqMissing.reference.route, '/tools/calculators?subject=chemistry&calc=chem-equilibrium');
+  }
+
+  // 4. chem-electrochemistry (Cell, Gibbs, eq K, Nernst + reduction sign safeguard & no Ohm false positive)
+  const ecCell = askScienceVerseAi({
+    prompt: 'Calculate standard cell potential for cathode = 0.34 V and anode = -0.76 V',
+  });
+  assert.equal(ecCell.subjectScope, 'chemistry');
+  assert.ok(ecCell.provenance.some((p) => p.kind === 'calculated'));
+  assert.match(ecCell.content, /1\.1\s*V/);
+  assert.equal(ecCell.references.some((r) => r.route.includes('phys-ohms-law')), false);
+  assert.equal(ecCell.references.some((r) => r.route.includes('cell-division') || /bio-cell/i.test(r.route)), false);
+  assert.equal(
+    ecCell.references.some((r) => r.route === '/tools/calculators?subject=chemistry&calc=chem-electrochemistry'),
+    true,
+  );
+
+  const ecGibbs = runSolverBridge('Calculate electrochemistry Gibbs free energy for E°cell = 1.10 V and n = 2');
+  assert.equal(ecGibbs.status, 'solved');
+  if (ecGibbs.status === 'solved') {
+    assert.ok(Math.abs(Number(ecGibbs.outputs[0].value) - (-212.27)) < 0.1);
+    assert.equal(
+      ecGibbs.reference.route,
+      '/tools/calculators?subject=chemistry&calc=chem-electrochemistry&mode=gibbs',
+    );
+  }
+
+  const ecNernst = runSolverBridge('Calculate Nernst potential for E° = 1.10 V, n = 2, T = 298.15 K, Q = 0.01');
+  assert.equal(ecNernst.status, 'solved');
+  if (ecNernst.status === 'solved') {
+    const expectedE = 1.1 - ((8.314462618 * 298.15) / (2 * 96485.33212)) * Math.log(0.01);
+    assert.ok(Math.abs(Number(ecNernst.outputs[0].value) - expectedE) < 0.002);
+    assert.equal(
+      ecNernst.reference.route,
+      '/tools/calculators?subject=chemistry&calc=chem-electrochemistry&mode=nernst',
+    );
+  }
+
+  const ecMissingT = runSolverBridge('Calculate Nernst potential for E° = 1.10 V, n = 2, Q = 0.01');
+  assert.equal(ecMissingT.status, 'missing-inputs');
+  if (ecMissingT.status === 'missing-inputs') {
+    assert.ok(ecMissingT.missingFields.some((f) => f.includes('Temperature')));
+    assert.equal(
+      ecMissingT.reference.route,
+      '/tools/calculators?subject=chemistry&calc=chem-electrochemistry&mode=nernst',
+    );
+  }
+
+  const ecInvalidOxidation = runSolverBridge('Calculate cell potential using cathode oxidation potential = -0.34 V and anode = -0.76 V');
+  assert.equal(ecInvalidOxidation.status, 'error');
+
+  // 5. chem-kinetics (Average rate, rate law, integrated, half-life, Arrhenius + order safeguard)
+  const kinHalfLife = askScienceVerseAi({
+    prompt: 'Calculate first-order half-life for rate constant k = 0.01 s^-1',
+  });
+  assert.equal(kinHalfLife.subjectScope, 'chemistry');
+  assert.ok(kinHalfLife.provenance.some((p) => p.kind === 'calculated'));
+  assert.match(kinHalfLife.content, /69\.315\s*s/);
+  assert.equal(
+    kinHalfLife.references.some((r) => r.route === '/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=halflife'),
+    true,
+  );
+  // Specific mode link must deduplicate any redundant generic base link for the same calculator
+  assert.equal(
+    kinHalfLife.references.filter((r) => r.route.includes('calc=chem-kinetics')).length,
+    1,
+  );
+
+  const kinArrheniusTwoT = runSolverBridge('Calculate Arrhenius k2 for Ea = 50 kJ/mol, k1 = 0.01, T1 = 298.15 K, T2 = 318.15 K');
+  assert.equal(kinArrheniusTwoT.status, 'solved');
+  if (kinArrheniusTwoT.status === 'solved') {
+    const expectedK2 = 0.01 * Math.exp(-(50000 / 8.314462618) * (1 / 318.15 - 1 / 298.15));
+    assert.ok(Math.abs(Number(kinArrheniusTwoT.outputs[0].value) - expectedK2) / expectedK2 < 1e-3);
+    assert.equal(
+      kinArrheniusTwoT.reference.route,
+      '/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=arrhenius',
+    );
+  }
+
+  const kinIntegrated = runSolverBridge('Calculate second-order integrated rate remaining concentration for [A]0 = 1.0 M, k = 0.2, t = 10 s');
+  assert.equal(kinIntegrated.status, 'solved');
+  if (kinIntegrated.status === 'solved') {
+    // 1/[A]t = 1/1 + 0.2*10 = 3 -> [A]t = 1/3 ≈ 0.33333 M
+    assert.ok(Math.abs(Number(kinIntegrated.outputs[0].value) - 1 / 3) < 0.001);
+    assert.equal(
+      kinIntegrated.reference.route,
+      '/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=integrated',
+    );
+  }
+
+  const kinMissingOrder = runSolverBridge('Calculate chemical kinetics half-life for k = 0.05 s^-1');
+  assert.equal(kinMissingOrder.status, 'missing-inputs');
+  if (kinMissingOrder.status === 'missing-inputs') {
+    assert.ok(kinMissingOrder.missingFields.some((f) => /order/i.test(f)));
+    assert.equal(kinMissingOrder.reference.route, '/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=halflife');
+  }
+
+  const kinUnsupportedOrder = runSolverBridge('Calculate third-order kinetics half-life for k = 0.05');
+  assert.equal(kinUnsupportedOrder.status, 'error');
+
+  // Verify every new route generated by the AI passes isValidScienceVerseRoute strictly
+  for (const reply of [sensibleSolved, bufferPka, eqKc, ecCell, kinHalfLife]) {
+    assert.ok(reply.references.every((r) => isValidScienceVerseRoute(r.route)));
+  }
+
+  // Representative regression checks on existing AI solver routes
+  assert.equal(runSolverBridge('What is the pH of 0.01 M NaOH?').status, 'solved');
+  assert.equal(runSolverBridge('Find molar mass of CuSO4·5H2O').status, 'solved');
+  assert.equal(runSolverBridge('Calculate voltage for 500 mA and 2 kΩ').status, 'solved');
+  assert.equal(runSolverBridge('Calculate Hardy-Weinberg for q = 0.3').status, 'solved');
+});
+
+test('Phase 5 Subgroup 2A: AI route validation with modes & electrochemical vs biological cell retrieval', () => {
+  // 1. Strict calculator route validation including ?mode= and ?solveFor=
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-equilibrium&mode=ice'),
+    true,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-electrochemistry&mode=nernst'),
+    true,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=arrhenius'),
+    true,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=physics&calc=phys-heat-thermal&mode=latent'),
+    true,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-buffer-ph&mode=base'),
+    true,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=physics&calc=phys-ohms-law&solveFor=V'),
+    true,
+  );
+
+  // Reject invalid calculator IDs, wrong subjects, unsupported modes, and extra arbitrary params
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=unknown&mode=ice'),
+    false,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=physics&calc=chem-equilibrium&mode=ice'),
+    false,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-equilibrium&mode=not-a-mode'),
+    false,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=chemistry&calc=chem-equilibrium&mode=ice&inject=foo'),
+    false,
+  );
+  assert.equal(
+    isValidScienceVerseRoute('/tools/calculators?subject=biology&calc=bio-bmi&mode=ice'),
+    false,
+  );
+
+  // 2. Electrochemical queries must not retrieve irrelevant Biology Cell Division / cell topics
+  const electroHits = retrieveScienceKnowledge(
+    'Calculate standard cell potential for cathode = 0.34 V and anode = -0.76 V',
+    'chemistry',
+    6,
+  );
+  assert.equal(electroHits.some((h) => /cell-division|prokaryotic-and-eukaryotic/i.test(h.route)), false);
+  assert.equal(electroHits.some((h) => h.id === 'calc-bio-cell-division'), false);
+  assert.equal(electroHits.some((h) => h.route.includes('electrochemistry')), true);
+
+  const nernstHits = retrieveScienceKnowledge(
+    'Explain Nernst equation for an electrochemical cell with Q = 0.01',
+    'chemistry',
+    6,
+  );
+  assert.equal(nernstHits.some((h) => h.id.startsWith('bio-cell-')), false);
+
+  // 3. Genuine Biology cell queries must still retrieve Cell Division and Cell Structure intact
+  const bioCellDiv = retrieveScienceKnowledge('Explain cell division, mitosis, and meiosis', 'biology', 4);
+  assert.equal(bioCellDiv[0]?.route, '/topic/biology/cell-division-mitosis-and-meiosis');
+
+  const bioCells = retrieveScienceKnowledge('Compare prokaryotic and eukaryotic cells', 'biology', 4);
+  assert.equal(bioCells[0]?.route, '/topic/biology/prokaryotic-and-eukaryotic-cells');
+
+  const bioSimpleCell = askScienceVerseAi({ prompt: 'Explain mitosis and cell division' });
+  assert.equal(bioSimpleCell.subjectScope, 'biology');
+  assert.equal(
+    bioSimpleCell.references.some((r) => r.route === '/topic/biology/cell-division-mitosis-and-meiosis'),
+    true,
+  );
+
+  // Ambiguous single word "cell" must still trigger clarification rather than getting suppressed
+  const ambigCell = classifyScienceScope('What is a cell?');
+  assert.equal(ambigCell.kind, 'ambiguous');
+  const whatIsCellHits = retrieveScienceKnowledge('What is a cell?', 'biology', 4);
+  assert.equal(whatIsCellHits.some((h) => h.id.startsWith('bio-cell-')), true);
+});
+
+test('Phase 5 Subgroup 2B: AI pathway references, Explorer & Lab route validation', () => {
+  // Valid and invalid Explorer, Lab, and Pathway routes
+  assert.equal(isValidScienceVerseRoute('/explorer-3d?model=mol-benzene'), true);
+  assert.equal(isValidScienceVerseRoute('/explorer-3d?model=nonexistent'), false);
+  assert.equal(isValidScienceVerseRoute('/labs?lab=chemistry'), true);
+  assert.equal(isValidScienceVerseRoute('/labs?lab=nonexistent'), false);
+  assert.equal(isValidScienceVerseRoute('/simulations/pathways?pathway=krebs-3d'), true);
+  assert.equal(isValidScienceVerseRoute('/simulations/pathways?pathway=nonexistent'), false);
+
+  // Specific AI pathway links returned cleanly when query targets a known pathway
+  const krebsAi = askScienceVerseAi({ prompt: 'Explain the Krebs cycle reactions in mitochondria' });
+  assert.equal(krebsAi.subjectScope, 'biology');
+  assert.equal(
+    krebsAi.references.some((r) => r.route === '/simulations/pathways?pathway=krebs-3d'),
+    true,
+  );
+
+  // Unmatched / non-existent biology phrase must not invent fake pathway deep links
+  const bogusBio = askScienceVerseAi({ prompt: 'Explain quantum flubber synthesis pathway in biology' });
+  assert.equal(bogusBio.references.every((r) => isValidScienceVerseRoute(r.route)), true);
+  assert.equal(bogusBio.references.some((r) => r.route.includes('flubber')), false);
+});
+
+test('Phase 5 Subgroup 3C-2: AI Scope Guard recognizes supported 3D Explorer models while rejecting unrelated 3D & upload prompts', () => {
+  // Supported Chemistry 3D Explorer models
+  const benzeneScope = classifyScienceScope('Inspect benzene 3D model');
+  assert.equal(benzeneScope.kind, 'in-scope');
+  assert.equal(benzeneScope.subject, 'chemistry');
+  const benzeneAi = askScienceVerseAi({ prompt: 'Inspect benzene 3D model' });
+  assert.equal(benzeneAi.subjectScope, 'chemistry');
+  assert.ok(benzeneAi.references.some((r) => r.route === '/explorer-3d?model=mol-benzene'));
+
+  const ethanolScope = classifyScienceScope('Show ethanol 3D model');
+  assert.equal(ethanolScope.kind, 'in-scope');
+  assert.equal(ethanolScope.subject, 'chemistry');
+  const ethanolAi = askScienceVerseAi({ prompt: 'Show ethanol 3D model' });
+  assert.ok(ethanolAi.references.some((r) => r.route === '/explorer-3d?model=mol-ethanol'));
+
+  const ammoniaScope = classifyScienceScope('Show ammonia molecule');
+  assert.equal(ammoniaScope.kind, 'in-scope');
+  assert.equal(ammoniaScope.subject, 'chemistry');
+  const ammoniaAi = askScienceVerseAi({ prompt: 'Show ammonia molecule' });
+  assert.ok(ammoniaAi.references.some((r) => r.route === '/explorer-3d?model=mol-ammonia'));
+
+  const molecularExplore = classifyScienceScope('Explore a supported molecular structure');
+  assert.equal(molecularExplore.kind, 'in-scope');
+  assert.equal(molecularExplore.subject, 'chemistry');
+
+  // Supported Biology and Physics 3D Explorer models preserve their respective subjects
+  const bioModelScope = classifyScienceScope('Inspect animal cell 3D model');
+  assert.equal(bioModelScope.kind, 'in-scope');
+  assert.equal(bioModelScope.subject, 'biology');
+  const bioModelAi = askScienceVerseAi({ prompt: 'Inspect animal cell 3D model' });
+  assert.ok(bioModelAi.references.some((r) => r.route === '/explorer-3d?model=bio-cell-3d'));
+
+  const physModelScope = classifyScienceScope('Show EM wave 3D model');
+  assert.equal(physModelScope.kind, 'in-scope');
+  assert.equal(physModelScope.subject, 'physics');
+  const physModelAi = askScienceVerseAi({ prompt: 'Show EM wave 3D model' });
+  assert.ok(physModelAi.references.some((r) => r.route === '/explorer-3d?model=phys-em-wave-3d'));
+
+  // Generic/unrelated "3D model" requests must NOT be misclassified as chemistry or science
+  assert.equal(classifyScienceScope('Show a car 3D model').kind, 'out-of-scope');
+  assert.equal(classifyScienceScope('Inspect toaster 3D model').kind, 'out-of-scope');
+
+  // Uploaded-image vision refusal boundary must remain strictly intact even when compound names appear
+  const uploadedBenzene = classifyScienceScope('Analyze this uploaded benzene diagram');
+  assert.equal(uploadedBenzene.kind, 'out-of-scope');
+  assert.equal(uploadedBenzene.unsupportedCapability, 'image-analysis');
+  const uploadedBenzeneAi = askScienceVerseAi({ prompt: 'Analyze this uploaded benzene diagram' });
+  assert.ok(uploadedBenzeneAi.provenance.some((p) => p.label.includes('Image Analysis')));
+
+  // Existing out-of-scope and ambiguous refusal behavior remains intact
+  assert.equal(classifyScienceScope('Give me a crispy potato biryani recipe').kind, 'out-of-scope');
+  assert.equal(classifyScienceScope('What is a cell?').kind, 'ambiguous');
+});
+
+test('Phase 5 Subgroup 3C-4: AI solverBridge modular boundaries, extractors, 17 calculators & 4 standalone simulations', () => {
+  // 1. Representative quantity extraction & unit conversion disambiguation
+  const massAccelPrompt = '100 g mass at 9.8 m/s²';
+  const extractedMass = extractMassKg(massAccelPrompt);
+  assert.equal(extractedMass?.value, 0.1);
+  assert.match(extractedMass?.conversionNote ?? '', /100 g = 0\.1 kg/);
+  assert.equal(extractLengthMeters(massAccelPrompt), null); // Must NOT match 9.8 m/s² as distance
+  assert.equal(extractAccelerationMs2(massAccelPrompt), 9.8);
+
+  const forceSmallMass = runSolverBridge('Calculate net force for 100 g mass at 9.8 m/s²');
+  assert.equal(forceSmallMass.status, 'solved');
+  if (forceSmallMass.status === 'solved') {
+    assert.ok(Math.abs(Number(forceSmallMass.outputs[0].value) - 0.98) < 1e-4);
+    assert.equal(forceSmallMass.reference.route, '/tools/calculators?subject=physics&calc=phys-force');
+  }
+
+  // Compound rate units s^-1 must never be misread as elapsed time
+  assert.equal(extractTimeSeconds('k = 0.045 s^-1'), null);
+  const kinRateConst = runSolverBridge('Calculate first-order half-life for k = 0.045 s^-1');
+  assert.equal(kinRateConst.status, 'solved');
+  if (kinRateConst.status === 'solved') {
+    assert.ok(Math.abs(Number(kinRateConst.outputs[0].value) - Math.LN2 / 0.045) < 0.05);
+    assert.equal(kinRateConst.reference.route, '/tools/calculators?subject=chemistry&calc=chem-kinetics&mode=halflife');
+  }
+
+  // Millivolt + kiloohm electrical unit normalization
+  const ohmMvPrompt = 'V = 500 mV, R = 2 kΩ';
+  assert.equal(extractVoltageV(ohmMvPrompt)?.value, 0.5);
+  assert.equal(extractResistanceOhm(ohmMvPrompt)?.value, 2000);
+  const ohmMvSolved = runSolverBridge(`Calculate current for ${ohmMvPrompt}`);
+  assert.equal(ohmMvSolved.status, 'solved');
+  if (ohmMvSolved.status === 'solved') {
+    assert.ok(Math.abs(Number(ohmMvSolved.outputs[0].value) - 0.00025) < 1e-7);
+    assert.equal(ohmMvSolved.outputs[0].unit, 'A');
+    assert.equal(ohmMvSolved.reference.route, '/tools/calculators?subject=physics&calc=phys-ohms-law');
+  }
+
+  // Scientific notation literals
+  assert.equal(parseSciLiteral('1.8 × 10^-5'), 1.8e-5);
+  assert.equal(parseSciLiteral('2.5e-4'), 2.5e-4);
+
+  // 2. Remaining integrated calculator IDs & edge boundaries
+  // chem-molarity (L & mL + zero/negative guard)
+  const molarityMl = runSolverBridge('Calculate molarity for 0.5 mol solute in 250 mL solution');
+  assert.equal(molarityMl.status, 'solved');
+  if (molarityMl.status === 'solved') {
+    assert.equal(molarityMl.outputs[0].value, '2');
+    assert.equal(molarityMl.reference.route, '/tools/calculators?subject=chemistry&calc=chem-molarity');
+  }
+  const molarityZeroVol = runSolverBridge('Calculate molarity for 0.5 mol in 0 L');
+  assert.equal(molarityZeroVol.status, 'error');
+
+  // phys-mirror (concave & convex mirrors + missing unit rejection)
+  const concaveMirror = runSolverBridge('Calculate image distance for concave mirror f = 10 cm, object distance = 25 cm');
+  assert.equal(concaveMirror.status, 'solved');
+  if (concaveMirror.status === 'solved') {
+    assert.ok(Math.abs(Number(concaveMirror.outputs[0].value) - 50 / 3) < 0.02);
+    assert.equal(concaveMirror.reference.route, '/tools/calculators?subject=physics&calc=phys-mirror');
+  }
+  const convexMirror = runSolverBridge('Calculate image distance for convex mirror f = 15 cm, object distance = 30 cm');
+  assert.equal(convexMirror.status, 'solved');
+  if (convexMirror.status === 'solved') {
+    assert.equal(convexMirror.outputs[0].value, '-10');
+  }
+
+  // phys-speed & zero/negative boundaries
+  const speedMs = runSolverBridge('Calculate speed for 150 m in 30 s');
+  assert.equal(speedMs.status, 'solved');
+  if (speedMs.status === 'solved') {
+    assert.equal(speedMs.outputs[0].value, '5');
+    assert.equal(speedMs.reference.route, '/tools/calculators?subject=physics&calc=phys-speed');
+  }
+  const speedZeroT = runSolverBridge('Calculate speed for 150 m in 0 s');
+  assert.equal(speedZeroT.status, 'error');
+
+  // 4. All 4 standalone simulations + error/boundary propagation
+  // Simulation 1: Chemical Equation Balancer
+  const balMissing = runSolverBridge('Balance equation for iron rusting');
+  assert.equal(balMissing.status, 'missing-inputs');
+  // Simulation 2: Validated Mixture Lookup
+  const mixCaco3Hcl = runSolverBridge('What happens when CaCO3 reacts with HCl?');
+  assert.equal(mixCaco3Hcl.status, 'solved');
+  if (mixCaco3Hcl.status === 'solved') {
+    assert.equal(mixCaco3Hcl.reference.route, '/simulations/reactions');
+  }
+  // Simulation 3: Projectile Motion error bounds
+  const projBadAngle = runSolverBridge('Simulate projectile for 20 m/s at 95 degrees');
+  assert.equal(projBadAngle.status, 'error');
+  // Simulation 4: Snell's Law Refraction & Total Internal Reflection
+  const snellSolved = runSolverBridge('Calculate Snell refraction for n1 = 1.0, n2 = 1.5, 30°');
+  assert.equal(snellSolved.status, 'solved');
+  if (snellSolved.status === 'solved') {
+    assert.ok(Math.abs(Number(snellSolved.outputs[0].value) - 19.47) < 0.1);
+    assert.equal(snellSolved.reference.route, '/simulations/physics');
+  }
+  const snellTir = runSolverBridge('Calculate Snell refraction for n1 = 1.5, n2 = 1.0, 60°');
+  assert.equal(snellTir.status, 'solved');
+  if (snellTir.status === 'solved') {
+    assert.match(snellTir.outputs[0].value, /Total Internal Reflection/i);
+  }
+  const snellBadAngle = runSolverBridge('Calculate Snell refraction for n1 = 1.5, n2 = 1.0, 90°');
+  assert.equal(snellBadAngle.status, 'error');
+
+  // Overflow / non-finite numerical result protection
+  const overflowEquilibrium = runSolverBridge(
+    'Find equilibrium constant K from ΔG° = -500000 kJ/mol at 298.15 K',
+  );
+  assert.equal(overflowEquilibrium.status, 'error');
+
+  // Complete 17-calculator route coverage & valid internal routes check
+  const representativePrompts: Array<{ expectedCalcId: string; prompt: string }> = [
+    { expectedCalcId: 'bio-hardy-weinberg', prompt: 'Calculate Hardy-Weinberg for p = 0.6' },
+    { expectedCalcId: 'chem-molecular-mass', prompt: 'Find molar mass of H2O' },
+    { expectedCalcId: 'chem-electrochemistry', prompt: 'Calculate cell potential for cathode = 0.34 V and anode = -0.76 V' },
+    { expectedCalcId: 'chem-buffer-ph', prompt: 'Calculate buffer pH for pKa = 4.76, [A-] = 0.2 M, [HA] = 0.2 M' },
+    { expectedCalcId: 'chem-equilibrium', prompt: 'Solve ICE table for [A]0 = 1.0 M, [B]0 = 0 M, Kc = 4' },
+    { expectedCalcId: 'chem-kinetics', prompt: 'Calculate first-order half-life for k = 0.045 s^-1' },
+    { expectedCalcId: 'chem-ph', prompt: 'What is the pH of 0.01 M HCl?' },
+    { expectedCalcId: 'chem-molarity', prompt: 'Calculate molarity for 2 mol in 1 L' },
+    { expectedCalcId: 'phys-heat-thermal', prompt: 'Calculate latent heat for 1 kg with L = 334 kJ/kg' },
+    { expectedCalcId: 'phys-wave-speed', prompt: 'Calculate wave speed for 500 Hz and wavelength 0.5 m' },
+    { expectedCalcId: 'phys-lens', prompt: 'Calculate image distance for convex lens f = 15 cm, object distance = 30 cm' },
+    { expectedCalcId: 'phys-mirror', prompt: 'Calculate image distance for concave mirror f = 10 cm, object distance = 25 cm' },
+    { expectedCalcId: 'phys-ohms-law', prompt: 'Calculate current for V = 500 mV, R = 2 kΩ' },
+    { expectedCalcId: 'phys-kinetic-energy', prompt: 'Calculate kinetic energy for mass 2 kg and speed 3 m/s' },
+    { expectedCalcId: 'phys-potential-energy', prompt: 'Calculate potential energy for 100 g mass at 9.8 m/s² height 2 m' },
+    { expectedCalcId: 'phys-force', prompt: 'Calculate force for 100 g mass at 9.8 m/s²' },
+    { expectedCalcId: 'phys-speed', prompt: 'Calculate speed for 100 m in 10 s' },
+  ];
+
+  const coveredCalcIds = new Set<string>();
+  for (const item of representativePrompts) {
+    const res: SolverBridgeResult = runSolverBridge(item.prompt);
+    assert.equal(res.status, 'solved', `Expected solved for ${item.expectedCalcId}: ${item.prompt}`);
+    if (res.status === 'solved') {
+      assert.ok(isValidScienceVerseRoute(res.reference.route));
+      assert.ok(res.reference.route.includes(`calc=${item.expectedCalcId}`));
+      coveredCalcIds.add(item.expectedCalcId);
+    }
+  }
+  assert.equal(coveredCalcIds.size, 17);
+
+  // One-way dependency direction check inside src/ai/engine/solvers/
+  const solversDir = path.resolve(process.cwd(), 'src', 'ai', 'engine', 'solvers');
+  const solverFiles = fs.readdirSync(solversDir).filter((f) => f.endsWith('.ts'));
+  assert.deepEqual(
+    solverFiles.sort(),
+    ['biologySolvers.ts', 'chemistrySolvers.ts', 'physicsSolvers.ts', 'quantityExtractors.ts', 'solverFormatters.ts'],
+  );
+  for (const file of solverFiles) {
+    const src = fs.readFileSync(path.join(solversDir, file), 'utf8');
+    assert.equal(/solverBridge/.test(src), false, `${file} must not import solverBridge.ts`);
+    assert.equal(/await\s+import\s*\(/.test(src), false, `${file} must remain strictly synchronous`);
+  }
 });

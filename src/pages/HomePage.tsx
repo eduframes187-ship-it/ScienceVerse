@@ -15,9 +15,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { SUBJECT_META } from '../data/subjects';
-import { TOPICS } from '../data/topics';
+import { TOPIC_SUMMARIES } from '../data/topicSummaries';
 import { FEATURED_TOOLS, RECENT_RESOURCES } from '../data/resources';
-import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
+import { CALCULATOR_COUNTS } from '../calculators/counts';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import { Logo } from '../components/Logo';
 import { GlobalSearch } from '../components/GlobalSearch';
@@ -27,7 +27,7 @@ import { Hero3DExhibit } from '../components/Hero3DExhibit';
 import { Badge } from '../components/Badge';
 
 export function HomePage() {
-  const popularTopics = TOPICS.filter((t) => t.popular);
+  const popularTopics = TOPIC_SUMMARIES.filter((t) => t.popular);
   const { recentTopics } = useRecentlyViewed();
 
   return (
@@ -52,8 +52,8 @@ export function HomePage() {
           className="pointer-events-none absolute inset-x-[-10%] -bottom-8 z-0 h-28 bg-[#E8E4DA]/90 blur-2xl dark:bg-[#1C2126]/95"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-28 pt-12 sm:px-6 sm:pb-36 sm:pt-16 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 sm:pb-36 sm:pt-10 lg:px-8 lg:pt-16">
+          <div className="grid items-center gap-7 sm:gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Copy + Search + Restrained Subject CTAs */}
             <div className="lg:col-span-7">
               <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -217,7 +217,7 @@ export function HomePage() {
             >
               <div className="flex items-center gap-2 text-[#9BB59F]">
                 <Workflow className="h-4 w-4" />
-                <span className="text-xs font-bold">Biological Pathways ({ADVANCED_PATHWAYS.length})</span>
+                <span className="text-xs font-bold">Biological Pathways (40)</span>
               </div>
               <p className="mt-1.5 text-xs text-[#B8B2A6]">
                 Play/Pause 3D metabolic stages with NADH, FADH₂ &amp; ATP cofactor tracking.
@@ -267,7 +267,7 @@ export function HomePage() {
               to="/tools/calculators"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#385362] hover:underline dark:text-[#9BB4C2]"
             >
-              <span>View Calculator Directory (37)</span>
+              <span>View Calculator Directory ({CALCULATOR_COUNTS.total})</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -408,7 +408,7 @@ export function HomePage() {
                 Scientific Calculators &amp; Formula Tools
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#464D53] dark:text-[#C5BFB3]">
-                37 verified pure TypeScript calculators with SI-unit derivations, KaTeX equations, and range validation across Biology, Chemistry, and Physics.
+                {CALCULATOR_COUNTS.total} verified pure TypeScript calculators with SI-unit derivations, KaTeX equations, and range validation across Biology, Chemistry, and Physics.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-2.5">
@@ -416,7 +416,7 @@ export function HomePage() {
                 to="/tools/calculators"
                 className="inline-flex items-center gap-2 rounded-full border border-[#82799B]/55 bg-[#E5E2EB] px-4 py-2 text-xs font-semibold text-[#352F47] hover:bg-[#DAD5E3] dark:bg-[#332E40] dark:text-[#EAE6DC]"
               >
-                <span>Open Calculators (37)</span>
+                <span>Open Calculators ({CALCULATOR_COUNTS.total})</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -478,7 +478,7 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 rounded-full border border-[#C8C3B8] bg-[#E8E4DA] px-4 py-2 text-xs font-semibold text-[#242A30] hover:border-[#718C9B] dark:border-[#49545C] dark:bg-[#343D43] dark:text-[#EAE6DC]"
                 >
                   <Calculator className="h-4 w-4 text-[#718C9B]" />
-                  <span>37 Science Calculators</span>
+                  <span>{CALCULATOR_COUNTS.total} Science Calculators</span>
                 </Link>
                 <Link
                   to="/labs"
@@ -500,7 +500,7 @@ export function HomePage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5">
               {[
                 { ver: '3D Science Explorer', label: '19 interactive models & exploded-view annotations' },
-                { ver: 'Scientific Calculators', label: '37 verified SI-unit calculators across Bio, Chem & Physics' },
+                { ver: 'Scientific Calculators', label: `${CALCULATOR_COUNTS.total} verified SI-unit calculators across Bio, Chem & Physics` },
                 { ver: 'Science Passport', label: 'Completed topics, labs, Daily Discovery & badges' },
                 { ver: '5 Virtual 3D Labs', label: 'Microscope, titration, reactions, DC circuits & 3D optics' },
               ].map((stage) => (

@@ -1,12 +1,17 @@
-import { ALL_CALCULATORS } from '../../calculators/index.ts';
+import { ALL_CALCULATOR_SUMMARIES } from '../../calculators/calculatorMetadata.ts';
+import { isValidCalculatorRoute } from '../../calculators/urlState.ts';
 import { CATEGORY_LABELS, PERIODIC_ELEMENTS } from '../../data/periodicTable.ts';
 import { FEATURED_TOOLS, RECENT_RESOURCES } from '../../data/resources.ts';
 import { BIOLOGY_CATEGORIES, CHEMISTRY_CATEGORIES, PHYSICS_CATEGORIES } from '../../data/subjects.ts';
-import { TOPICS } from '../../data/topics.ts';
-import { ADVANCED_PATHWAYS } from '../../simulations/pathways/pathwayCatalog.ts';
+import { TOPIC_SUMMARIES } from '../../data/topicSummaries.ts';
+import { TOPIC_RETRIEVAL_METADATA } from './topicRetrievalMetadata.ts';
+import { isValidVirtualLabRoute } from '../../laboratories/labUrlState.ts';
+import { PATHWAY_METADATA } from '../../simulations/pathways/pathwayMetadata.ts';
+import { isValidPathwayRoute } from '../../simulations/pathways/pathwayUrlState.ts';
 import { VERIFIED_REACTIONS } from '../../simulations/reactionBalancer.ts';
 import { VALIDATED_MIXTURES } from '../../simulations/reactions/reactionLabDatabase.ts';
-import { SCIENCE_3D_MODELS } from '../../visualisations/models3d.ts';
+import { isValidExplorerRoute } from '../../visualisations/explorerUrlState.ts';
+import { SCIENCE_3D_MODEL_SUMMARIES } from '../../visualisations/models3dMetadata.ts';
 import type { AiReferenceLink, ScienceSubjectScope } from '../types.ts';
 import { expandScienceRetrievalAliases } from './languageDetector.ts';
 
@@ -30,21 +35,15 @@ const VALID_STATIC_ROUTES = new Set([
   '/physics',
   '/search',
   '/bookmarks',
-  '/explorer-3d',
   '/passport',
-  '/tools/calculators',
-  '/labs',
   '/revision',
-  '/simulations/pathways',
   '/simulations/reactions',
   '/simulations/circuits',
   '/simulations/optics',
   '/simulations/physics',
 ]);
 
-const VALID_TOPIC_ROUTES = new Set(TOPICS.map((t) => `/topic/${t.subject}/${t.slug}`));
-const VALID_MODEL_ROUTES = new Set(SCIENCE_3D_MODELS.map((m) => `/explorer-3d?model=${m.id}`));
-const VALID_CALC_ROUTES = new Set(ALL_CALCULATORS.map((c) => `/tools/calculators?subject=${c.subject}&calc=${c.id}`));
+const VALID_TOPIC_ROUTES = new Set(TOPIC_SUMMARIES.map((t) => `/topic/${t.subject}/${t.slug}`));
 const VALID_CATEGORY_ROUTES = new Set(
   [...BIOLOGY_CATEGORIES, ...CHEMISTRY_CATEGORIES, ...PHYSICS_CATEGORIES].map(
     (c) => `/${c.subject}?category=${c.id}`,
@@ -59,8 +58,10 @@ export function isValidScienceVerseRoute(route: string): boolean {
   return (
     VALID_STATIC_ROUTES.has(route) ||
     VALID_TOPIC_ROUTES.has(route) ||
-    VALID_MODEL_ROUTES.has(route) ||
-    VALID_CALC_ROUTES.has(route) ||
+    isValidExplorerRoute(route, SCIENCE_3D_MODEL_SUMMARIES) ||
+    isValidVirtualLabRoute(route) ||
+    isValidPathwayRoute(route, PATHWAY_METADATA) ||
+    isValidCalculatorRoute(route, ALL_CALCULATOR_SUMMARIES) ||
     VALID_CATEGORY_ROUTES.has(route)
   );
 }
@@ -164,8 +165,9 @@ function getExactPhraseBonus(normQuery: string, title: string): number {
 }
 
 /**
- * Searches verified SCIENCEVERSE datasets (TOPICS, ADVANCED_PATHWAYS, VALIDATED_MIXTURES,
- * VERIFIED_REACTIONS, ALL_CALCULATORS, SCIENCE_3D_MODELS, PERIODIC_ELEMENTS, FEATURED_TOOLS, RECENT_RESOURCES).
+ * Searches verified SCIENCEVERSE datasets (TOPIC_SUMMARIES + TOPIC_RETRIEVAL_METADATA,
+ * PATHWAY_METADATA, VALIDATED_MIXTURES, VERIFIED_REACTIONS, ALL_CALCULATOR_SUMMARIES,
+ * SCIENCE_3D_MODEL_SUMMARIES, PERIODIC_ELEMENTS, FEATURED_TOOLS, RECENT_RESOURCES).
  * Never invents sources or routes.
  */
 export function retrieveScienceKnowledge(
@@ -179,22 +181,40 @@ export function retrieveScienceKnowledge(
   const candidates: RetrievedKnowledgeItem[] = [];
   const normQuery = normalizeScientificText(rawQuery.trim());
 
+  // Homonym guard: "cell" in electrochemical queries must not surface irrelevant Biology cell topics/models
+  const hasElectrochemicalCellContext =
+    /\b(?:cell\s+potential|electrode\s+potential|electrochem(?:istry|ical)|cathode|anode|nernst|galvanic|voltaic|electrolytic|faraday|redox|half[-\s]?cell|salt\s+bridge)\b/i.test(
+      normQuery,
+    ) || /e°?\s*cell|e0\s*cell/i.test(normQuery);
+  const hasBiologicalCellContext =
+    /\b(?:mitosis|meiosis|eukaryot(?:ic|e)?|prokaryot(?:ic|e)?|organelles?|chromosomes?|diploid|haploid|interphase|prophase|metaphase|anaphase|telophase|cytokinesis|nucleoid|ribosomes?|cell\s+division|cell\s+cycle|plasma\s+membrane|cell\s+wall|plant\s+cell|animal\s+cell|biology|biological|organism|axon|neuron|action\s+potential)\b/i.test(
+      normQuery,
+    );
+  const suppressBiologyCellHomonym =
+    hasElectrochemicalCellContext && !hasBiologicalCellContext && preferredSubject !== 'biology';
+
   // 1. Core Topic Lessons
-  for (const topic of TOPICS) {
+  for (const topic of TOPIC_SUMMARIES) {
+    if (suppressBiologyCellHomonym && topic.id.startsWith('bio-cell-')) {
+      continue;
+    }
+    const meta = TOPIC_RETRIEVAL_METADATA[topic.id];
+    const keyDefinitions = meta?.keyDefinitions ?? [];
+    const explanationKeywords = meta?.explanationKeywords ?? '';
     let score =
       scoreFieldMatch(tokens, topic.title, 6) +
       scoreFieldMatch(tokens, topic.categoryName, 3.5) +
       scoreFieldMatch(tokens, topic.summary, 2.5) +
-      scoreFieldMatch(tokens, topic.keyDefinitions.map((d) => `${d.term} ${d.definition}`).join(' '), 2.2) +
-      scoreFieldMatch(tokens, topic.explanation.join(' '), 1.4) +
+      scoreFieldMatch(tokens, keyDefinitions.map((d) => `${d.term} ${d.definition}`).join(' '), 2.2) +
+      scoreFieldMatch(tokens, explanationKeywords, 1.4) +
       getExactPhraseBonus(normQuery, topic.title);
 
     score = applySubjectAffinity(score, topic.subject, preferredSubject);
 
     const route = `/topic/${topic.subject}/${topic.slug}`;
     if (score >= 4.5 && isValidScienceVerseRoute(route)) {
-      const defHighlight = topic.keyDefinitions[0]
-        ? `${topic.keyDefinitions[0].term}: ${topic.keyDefinitions[0].definition}`
+      const defHighlight = keyDefinitions[0]
+        ? `${keyDefinitions[0].term}: ${keyDefinitions[0].definition}`
         : '';
       candidates.push({
         id: topic.id,
@@ -203,21 +223,21 @@ export function retrieveScienceKnowledge(
         kind: 'Topic',
         route,
         excerpt: `${topic.summary}${defHighlight ? ` ${defHighlight}` : ''}`,
-        equations: topic.equations.slice(0, 2).map((eq) => `${eq.label}: ${eq.formula} (${eq.units})`),
-        modelNote: topic.modelNote,
+        equations: meta?.equations ?? [],
+        modelNote: meta?.modelNote,
         score,
       });
     }
   }
 
   // 2. 40 Biological Pathways
-  for (const pw of ADVANCED_PATHWAYS) {
+  for (const pw of PATHWAY_METADATA) {
     const pathwayCorpus = [
       pw.category,
       pw.overallEquation,
       pw.biologicalImportance,
       ...pw.stages.map((s) => `${s.name} ${s.summary}`),
-      ...pw.enzymes.map((e) => e.name),
+      ...pw.enzymeNames,
       ...pw.metabolites.map((m) => `${m.name} ${m.formula ?? ''}`),
     ].join(' ');
 
@@ -229,7 +249,7 @@ export function retrieveScienceKnowledge(
 
     score = applySubjectAffinity(score, 'biology', preferredSubject);
 
-    const route = '/simulations/pathways';
+    const route = `/simulations/pathways?pathway=${pw.id}`;
     if (score >= 5 && isValidScienceVerseRoute(route)) {
       candidates.push({
         id: `pw-${pw.id}`,
@@ -237,7 +257,7 @@ export function retrieveScienceKnowledge(
         subject: 'biology',
         kind: 'Pathway',
         route,
-        excerpt: `${pw.biologicalImportance} Stages (${pw.stages.length}): ${pw.stages
+        excerpt: `${pw.biologicalImportance} Stages (${pw.stageCount}): ${pw.stages
           .slice(0, 4)
           .map((s) => s.name)
           .join(' → ')}.`,
@@ -332,7 +352,14 @@ export function retrieveScienceKnowledge(
   }
 
   // 5. 3D Models
-  for (const model of SCIENCE_3D_MODELS) {
+  for (const model of SCIENCE_3D_MODEL_SUMMARIES) {
+    if (
+      suppressBiologyCellHomonym &&
+      model.subject === 'biology' &&
+      /\bcell\b/i.test(`${model.name} ${model.category}`)
+    ) {
+      continue;
+    }
     let score =
       scoreFieldMatch(tokens, model.name, 5.2) +
       scoreFieldMatch(tokens, `${model.category} ${model.formulaOrSubtitle} ${model.description}`, 2.1) +
@@ -354,11 +381,14 @@ export function retrieveScienceKnowledge(
   }
 
   // 6. Verified Calculators & Interactive Labs
-  for (const calc of ALL_CALCULATORS) {
+  for (const calc of ALL_CALCULATOR_SUMMARIES) {
     // Prevent generic words like "mass" on chemistry/physics queries from surfacing BMI Calculator
     if (calc.id === 'bio-bmi') {
       const hasBmiContext = /\b(?:bmi|body\s+mass\s+index|height|obesity|overweight|underweight|human)\b/i.test(normQuery);
       if (!hasBmiContext) continue;
+    }
+    if (suppressBiologyCellHomonym && calc.id === 'bio-cell-division') {
+      continue;
     }
 
     let score =
@@ -375,7 +405,7 @@ export function retrieveScienceKnowledge(
         subject: calc.subject,
         kind: 'Calculator',
         route,
-        excerpt: `${calc.description} Inputs: ${calc.fields.map((f) => f.label).join(', ')}.`,
+        excerpt: `${calc.description} Inputs: ${calc.fieldLabels.join(', ')}.`,
         equations: [`$${calc.formulaTex}$`],
         modelNote: calc.assumptions,
         score,

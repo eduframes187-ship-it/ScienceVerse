@@ -1,4 +1,5 @@
-import { findTopic } from '../data/topics.ts';
+import { findTopicSummary } from '../data/topicSummaries.ts';
+import { CALCULATOR_COUNTS } from '../calculators/counts.ts';
 
 export const SITE_ORIGIN = 'https://scienceverse-rosy.vercel.app';
 
@@ -13,7 +14,7 @@ const STATIC_ROUTE_SEO: Record<string, Omit<RouteSeoMetadata, 'canonicalUrl'>> =
   '/': {
     title: 'SCIENCEVERSE — Explore Science Beyond Boundaries',
     description:
-      'Interactive Biology, Chemistry, and Physics platform with a 40-module 3D Biology Pathway Atlas, virtual laboratories, 3D Science Explorer, and 37 verified calculators.',
+      `Interactive Biology, Chemistry, and Physics platform with a 40-module 3D Biology Pathway Atlas, virtual laboratories, 3D Science Explorer, and ${CALCULATOR_COUNTS.total} verified calculators.`,
     robots: 'index, follow',
   },
   '/biology': {
@@ -83,7 +84,7 @@ const STATIC_ROUTE_SEO: Record<string, Omit<RouteSeoMetadata, 'canonicalUrl'>> =
     robots: 'index, follow',
   },
   '/tools/calculators': {
-    title: '37 Verified Scientific Calculators — Biology, Chemistry & Physics | SCIENCEVERSE',
+    title: `${CALCULATOR_COUNTS.total} Verified Scientific Calculators — Biology, Chemistry & Physics | SCIENCEVERSE`,
     description:
       'Compute SI-unit Biology, Chemistry, and Physics formulas with step-by-step equations, unit guidance, and strict input validation.',
     robots: 'index, follow',
@@ -136,7 +137,7 @@ export function resolveSeoMetadata(rawPathname: string): RouteSeoMetadata {
   const topicMatch = /^\/topic\/([^/]+)\/([^/]+)$/.exec(pathname);
   if (topicMatch) {
     const [, subject, slug] = topicMatch;
-    const topic = findTopic(subject, slug);
+    const topic = findTopicSummary(subject, slug);
     if (topic) {
       return {
         title: `${topic.title} — ${topic.categoryName} | SCIENCEVERSE`,

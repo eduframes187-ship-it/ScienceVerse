@@ -13,6 +13,7 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
+import { resolveExplorerModelState, buildExplorerSearchParams } from './explorerUrlState';
 import { SCIENCE_3D_MODELS, type SceneNode } from './models3d';
 import type { CameraAnglePreset, VisualMode } from './ThreeDViewport';
 import type { SubjectId } from '../types/science';
@@ -39,12 +40,14 @@ class WebGLErrorBoundary extends Component<
 
 export function Explorer3DPage() {
   const { theme } = useTheme();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedModelId = searchParams.get('model');
+  const resolvedUrlState = resolveExplorerModelState(searchParams, SCIENCE_3D_MODELS);
+  const urlSyncKey = resolvedUrlState.isRequestedValid ? resolvedUrlState.model.id : '';
+
   const [subjectFilter, setSubjectFilter] = useState<'all' | SubjectId>('all');
-  const [selectedModelId, setSelectedModelId] = useState<string>(
-    () => SCIENCE_3D_MODELS.find((m) => m.id === requestedModelId)?.id ?? SCIENCE_3D_MODELS[0].id,
-  );
+  const [selectedModelId, setSelectedModelId] = useState<string>(resolvedUrlState.model.id);
+  const [prevUrlSyncKey, setPrevUrlSyncKey] = useState<string>(urlSyncKey);
   const [mode, setMode] = useState<VisualMode>('ball-and-stick');
   const [showLabels, setShowLabels] = useState(true);
   const [selectedNode, setSelectedNode] = useState<SceneNode | null>(null);
@@ -55,17 +58,37 @@ export function Explorer3DPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const viewportWrapRef = useRef<HTMLDivElement>(null);
 
+  if (urlSyncKey !== prevUrlSyncKey) {
+    setPrevUrlSyncKey(urlSyncKey);
+    const nextModel = resolvedUrlState.model;
+    setSelectedModelId(nextModel.id);
+    setSelectedNode(null);
+    setExplodeFactor(0);
+    if (subjectFilter !== 'all' && subjectFilter !== nextModel.subject) {
+      setSubjectFilter('all');
+    }
+  }
+
   const visibleModels = SCIENCE_3D_MODELS.filter(
     (m) => subjectFilter === 'all' || m.subject === subjectFilter,
   );
   const activeModel =
     SCIENCE_3D_MODELS.find((m) => m.id === selectedModelId) ?? visibleModels[0] ?? SCIENCE_3D_MODELS[0];
 
-  useEffect(() => {
-    if (requestedModelId && SCIENCE_3D_MODELS.some((m) => m.id === requestedModelId)) {
-      setSelectedModelId(requestedModelId);
+  const selectModelWithUrl = (nextModelId: string) => {
+    setSelectedModelId(nextModelId);
+    setSelectedNode(null);
+    setExplodeFactor(0);
+    setPrevUrlSyncKey(nextModelId);
+    const nextParams = buildExplorerSearchParams({
+      existingParams: searchParams,
+      modelId: nextModelId,
+      models: SCIENCE_3D_MODELS,
+    });
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams);
     }
-  }, [requestedModelId]);
+  };
 
   useEffect(() => {
     if (activeModel) {
@@ -109,11 +132,10 @@ export function Explorer3DPage() {
               type="button"
               onClick={() => {
                 setSubjectFilter(subj);
+                const keepsCurrent = subj === 'all' || activeModel.subject === subj;
                 const first = SCIENCE_3D_MODELS.find((m) => subj === 'all' || m.subject === subj);
-                if (first) {
-                  setSelectedModelId(first.id);
-                  setSelectedNode(null);
-                  setExplodeFactor(0);
+                if (!keepsCurrent && first) {
+                  selectModelWithUrl(first.id);
                 }
               }}
               className={cn(
@@ -134,9 +156,8 @@ export function Explorer3DPage() {
               key={m.id}
               type="button"
               onClick={() => {
-                setSelectedModelId(m.id);
-                setSelectedNode(null);
-                setExplodeFactor(0);
+                if (m.id === activeModel.id && requestedModelId === m.id) return;
+                selectModelWithUrl(m.id);
               }}
               className={cn(
                 'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors',

@@ -1,9 +1,8 @@
-import { Component, lazy, Suspense, useMemo, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Box, Eye, EyeOff, RotateCcw, Sparkles } from 'lucide-react';
-import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
-import type { SceneNode } from '../visualisations/models3d';
+import type { SceneNode, Science3DModel } from '../visualisations/models3d';
 import { useTheme } from '../hooks/useTheme';
 import { cn } from '../utils/cn';
 
@@ -13,10 +12,10 @@ const Wave3DInterference = lazy(() =>
 );
 
 const HERO_EXHIBITS = [
-  { id: 'bio-dna-3d', label: 'DNA Helix' },
-  { id: 'mol-glucose', label: 'Glucose C₆H₁₂O₆' },
-  { id: 'wave-3d', label: '3D Wave Field' },
-  { id: 'bio-cell-3d', label: 'Animal Cell' },
+  { id: 'bio-dna-3d', label: 'DNA Helix', subtitle: 'B-DNA Double Helix · Sugar-phosphate backbone & base pairs' },
+  { id: 'mol-glucose', label: 'Glucose C₆H₁₂O₆', subtitle: 'α-D-Glucose Ring (C₆H₁₂O₆ Simplified) · Hexose ring atoms' },
+  { id: 'wave-3d', label: '3D Wave Field', subtitle: 'Two-Source 3D Wave Interference · Phase & nodal patterns' },
+  { id: 'bio-cell-3d', label: 'Animal Cell', subtitle: 'Eukaryotic Animal Cell · Nucleus, mitochondria & ER' },
 ] as const;
 
 class CanvasGuard extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -33,17 +32,41 @@ class CanvasGuard extends Component<{ children: ReactNode; fallback: ReactNode }
 export function Hero3DExhibit() {
   const { theme } = useTheme();
   const [activeId, setActiveId] = useState<string>('mol-glucose');
+  const [live3DActive, setLive3DActive] = useState(false);
+  const [models, setModels] = useState<Science3DModel[] | null>(null);
+  const [modelLoadError, setModelLoadError] = useState(false);
   const [selectedNode, setSelectedNode] = useState<SceneNode | null>(null);
   const [showLabels, setShowLabels] = useState(false);
   const [explodeFactor, setExplodeFactor] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
 
+  useEffect(() => {
+    if (!live3DActive || models) return;
+    let cancelled = false;
+    import('../visualisations/models3d')
+      .then((mod) => {
+        if (!cancelled) setModels(mod.SCIENCE_3D_MODELS);
+      })
+      .catch(() => {
+        if (!cancelled) setModelLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [live3DActive, models]);
+
+  const activeMeta = useMemo(
+    () => HERO_EXHIBITS.find((e) => e.id === activeId) ?? HERO_EXHIBITS[1],
+    [activeId],
+  );
+
   const activeModel = useMemo(
     () =>
-      SCIENCE_3D_MODELS.find((m) => m.id === activeId) ??
-      SCIENCE_3D_MODELS.find((m) => m.id === 'bio-dna-3d') ??
-      SCIENCE_3D_MODELS[0],
-    [activeId],
+      models?.find((m) => m.id === activeId) ??
+      models?.find((m) => m.id === 'bio-dna-3d') ??
+      models?.[0] ??
+      null,
+    [models, activeId],
   );
 
   const fallbackView = (
@@ -85,6 +108,7 @@ export function Hero3DExhibit() {
               type="button"
               onClick={() => {
                 setActiveId(ex.id);
+                setLive3DActive(true);
                 setSelectedNode(null);
                 setExplodeFactor(0);
               }}
@@ -101,13 +125,55 @@ export function Hero3DExhibit() {
         })}
       </div>
 
-      {/* 3D Viewport */}
-      {isWaveMode ? (
+      {/* 3D Viewport — defers heavy Three.js/R3F chunk loading until user activates the 3D stage */}
+      {!live3DActive ? (
+        <button
+          type="button"
+          onClick={() => setLive3DActive(true)}
+          aria-label={`Launch interactive 3D exhibit for ${activeMeta.label}`}
+          className="group relative flex h-[300px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#465159] bg-gradient-to-b from-[#242A30] to-[#1D2328] p-5 text-center transition-colors hover:border-[#78977D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#78977D] sm:h-[320px]"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 120"
+            className="mb-3 h-28 w-48 opacity-85 transition-transform duration-300 group-hover:scale-105"
+          >
+            <polygon
+              points="110,16 146,36 146,76 110,96 74,76 74,36"
+              fill="none"
+              stroke="#78977D"
+              strokeWidth="2.4"
+            />
+            <line x1="110" y1="16" x2="110" y2="4" stroke="#718C9B" strokeWidth="2" />
+            <line x1="146" y1="36" x2="168" y2="24" stroke="#B58261" strokeWidth="2" />
+            <line x1="74" y1="76" x2="52" y2="88" stroke="#82799B" strokeWidth="2" />
+            <circle cx="110" cy="16" r="5" fill="#9BB59F" />
+            <circle cx="146" cy="36" r="5" fill="#718C9B" />
+            <circle cx="146" cy="76" r="5" fill="#9BB59F" />
+            <circle cx="110" cy="96" r="5" fill="#D1A284" />
+            <circle cx="74" cy="76" r="5" fill="#718C9B" />
+            <circle cx="74" cy="36" r="5" fill="#9BB59F" />
+            <circle cx="168" cy="24" r="4" fill="#D1A284" />
+            <circle cx="52" cy="88" r="4" fill="#B9B0CF" />
+          </svg>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#78977D]/70 bg-[#303C36] px-4 py-1.5 text-xs font-bold text-[#EAE6DC] shadow">
+            <Box className="h-3.5 w-3.5 text-[#9BB59F]" />
+            <span>Load Interactive 3D Stage</span>
+          </span>
+          <p className="mt-2.5 max-w-xs text-[11px] text-[#B8B2A6]">
+            {activeMeta.subtitle}
+          </p>
+        </button>
+      ) : isWaveMode ? (
         <CanvasGuard fallback={fallbackView}>
           <Suspense fallback={fallbackView}>
             <Wave3DInterference compact showGuide={false} />
           </Suspense>
         </CanvasGuard>
+      ) : modelLoadError ? (
+        fallbackView
+      ) : !activeModel ? (
+        fallbackView
       ) : (
         <div className="relative h-[300px] w-full overflow-hidden rounded-2xl border border-[#465159] sm:h-[320px]">
           <CanvasGuard fallback={fallbackView}>
@@ -145,11 +211,14 @@ export function Hero3DExhibit() {
 
       {/* Control Strip */}
       {!isWaveMode && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-start gap-3 sm:gap-4 lg:justify-between">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowLabels((v) => !v)}
+              onClick={() => {
+                setLive3DActive(true);
+                setShowLabels((v) => !v);
+              }}
               className={cn(
                 'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
                 showLabels
@@ -164,6 +233,7 @@ export function Hero3DExhibit() {
             <button
               type="button"
               onClick={() => {
+                setLive3DActive(true);
                 setResetSignal((s) => s + 1);
                 setExplodeFactor(0);
                 setSelectedNode(null);
@@ -184,7 +254,10 @@ export function Hero3DExhibit() {
               max={1}
               step={0.05}
               value={explodeFactor}
-              onChange={(e) => setExplodeFactor(Number(e.target.value))}
+              onChange={(e) => {
+                setLive3DActive(true);
+                setExplodeFactor(Number(e.target.value));
+              }}
               aria-label="Explode 3D exhibit structure"
               className="h-1.5 w-20 cursor-pointer accent-[#B58261]"
             />

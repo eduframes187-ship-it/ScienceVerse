@@ -18,8 +18,27 @@ export interface KeyDefinition {
 export interface EquationEntry {
   label: string;
   formula: string;
+  formulaTex?: string;
   units: string;
   note?: string;
+}
+
+export interface TopicWorkedExample {
+  title: string;
+  problem: string;
+  steps: string[];
+  answer: string;
+}
+
+export interface TopicMisconception {
+  myth: string;
+  reality: string;
+}
+
+export interface TopicRelatedResource {
+  title: string;
+  route: string;
+  kind: 'Calculator' | 'Simulation' | '3D Model' | 'Lab' | 'Pathway' | 'Reference';
 }
 
 export type TopicDiagramId =
@@ -39,7 +58,7 @@ export interface TopicMiniQuestion {
   explanation: string;
 }
 
-export interface TopicItem {
+export interface TopicSummary {
   id: string;
   slug: string;
   subject: SubjectId;
@@ -47,18 +66,27 @@ export interface TopicItem {
   categoryName: string;
   title: string;
   summary: string;
-  explanation: string[];
   difficulty: DifficultyLevel;
   readingMinutes: number;
+  popular?: boolean;
+}
+
+export interface TopicItem extends TopicSummary {
+  prerequisites?: string[];
+  explanation: string[];
   learningObjectives: string[];
   keyDefinitions: KeyDefinition[];
   equations: EquationEntry[];
+  workedExamples?: TopicWorkedExample[];
+  realWorldApplications?: string[];
+  commonMisconceptions?: TopicMisconception[];
   keyTakeaways: string[];
   diagramId?: TopicDiagramId;
   diagramCaption?: string;
   checkQuiz?: TopicMiniQuestion[];
   modelNote?: string;
   relatedSlugs: string[];
+  relatedResources?: TopicRelatedResource[];
   popular?: boolean;
 }
 

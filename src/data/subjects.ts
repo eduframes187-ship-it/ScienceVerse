@@ -1,4 +1,5 @@
 import type { CalculatorPreview, CategoryInfo, SubjectId, SubjectMeta } from '../types/science';
+import { CALCULATOR_COUNTS } from '../calculators/counts.ts';
 
 export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   biology: {
@@ -15,7 +16,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     gradientFrom: 'from-emerald-500/20',
     gradientTo: 'to-cyan-500/10',
     topicCountLabel: '10 Disciplines',
-    toolsCountLabel: '6 Calculators + Virtual Microscope',
+    toolsCountLabel: `${CALCULATOR_COUNTS.biology} Calculators + Virtual Microscope`,
   },
   chemistry: {
     id: 'chemistry',
@@ -31,7 +32,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     gradientFrom: 'from-cyan-500/20',
     gradientTo: 'to-blue-500/10',
     topicCountLabel: '11 Disciplines',
-    toolsCountLabel: '11 Calculators + 118-Element Table',
+    toolsCountLabel: `${CALCULATOR_COUNTS.chemistry} Calculators + 118-Element Table`,
   },
   physics: {
     id: 'physics',
@@ -47,7 +48,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     gradientFrom: 'from-blue-500/20',
     gradientTo: 'to-violet-500/15',
     topicCountLabel: '10 Disciplines',
-    toolsCountLabel: '20 Calculators + Circuit Builder',
+    toolsCountLabel: `${CALCULATOR_COUNTS.physics} Calculators + Circuit Builder`,
   },
 };
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock } from 'lucide-react';
-import type { TopicItem } from '../types/science';
+import type { TopicSummary } from '../types/science';
 import { Badge } from './Badge';
 import { BookmarkButton } from './BookmarkButton';
 
@@ -22,7 +22,7 @@ const SUBJECT_LINK = {
   physics: 'text-[#6E4931] dark:text-[#D1A284]',
 } as const;
 
-export function TopicCard({ topic }: { topic: TopicItem }) {
+export function TopicCard({ topic }: { topic: TopicSummary }) {
   const route = `/topic/${topic.subject}/${topic.slug}`;
 
   return (

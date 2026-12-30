@@ -1,3 +1,4 @@
+import { SCIENCE_3D_MODEL_SUMMARIES } from '../../visualisations/models3dMetadata.ts';
 import type { ChatMessage, ScienceSubjectScope, ScopeClassificationKind } from '../types.ts';
 import { expandScienceRetrievalAliases } from './languageDetector.ts';
 
@@ -34,7 +35,12 @@ const CHEMISTRY_TERMS = [
   'hydrogen bond', 'stoichiometry', 'mole', 'moles', 'molar mass', 'atomic mass', 'molecular mass',
   'molarity', 'molality', 'dilution', 'avogadro', 'empirical formula', 'limiting reagent',
   'percent composition', 'acid', 'base', 'alkali', 'ph', 'poh', 'titration', 'neutralisation',
-  'neutralization', 'buffer', 'indicator', 'phenolphthalein', 'reaction', 'reactant', 'product',
+  'neutralization', 'buffer', 'henderson-hasselbalch', 'pka', 'pkb', 'conjugate acid', 'conjugate base',
+  'equilibrium', 'reaction quotient', 'ice table', 'kc', 'qc', 'le chatelier',
+  'electrochemistry', 'electrochemical', 'cell potential', 'electrode potential', 'reduction potential',
+  'nernst', 'faraday', 'cathode', 'anode', 'galvanic', 'voltaic',
+  'kinetics', 'rate constant', 'rate law', 'integrated rate', 'half-life', 'arrhenius', 'activation energy',
+  'indicator', 'phenolphthalein', 'reaction', 'reactant', 'product',
   'balance', 'balancing', 'combustion', 'decomposition', 'precipitation', 'precipitate', 'redox',
   'oxidation', 'reduction', 'enthalpy', 'entropy', 'gibbs', 'exothermic', 'endothermic', 'ideal gas',
   'boyle', 'charles', 'kelvin', 'kpa', 'atm', 'gas law', 'sodium', 'chloride', 'sulfate', 'nitrate',
@@ -56,7 +62,8 @@ const PHYSICS_TERMS = [
   'electricity', 'circuit', 'circuits', 'voltage', 'volt', 'current', 'ampere', 'resistance',
   'resistor', 'ohm', 'kirchhoff', 'kcl', 'kvl', 'capacitor', 'capacitance', 'diode', 'led',
   'transistor', 'potentiometer', 'series circuit', 'parallel circuit', 'electrical power',
-  'magnetic', 'electromagnetic', 'thermodynamics', 'heat capacity', 'latent heat', 'kelvin',
+  'magnetic', 'electromagnetic', 'thermodynamics', 'heat capacity', 'specific heat', 'sensible heat',
+  'latent heat', 'thermal energy', 'calorimetry', 'heat of fusion', 'heat of vaporization', 'kelvin',
 ];
 
 const MATH_CONTEXT_SIGNALS = [
@@ -86,10 +93,105 @@ const FOLLOWUP_PHRASES = [
 ];
 
 const SCIENCE_UNIT_REGEX =
-  /\b\d+(?:\.\d+)?\s*(?:m\/s\^?2?|m\/s|km\/h|kg|g\/mol|g|mol\/l|mol|L|mL|kPa|atm|K|°C|C|N|J|W|V|A|Ω|ohm|Hz|nm|cm|mm|M|uF|µF)\b/;
+  /\b\d+(?:\.\d+)?\s*(?:m\/s\^?2?|m\/s|km\/h|kg|g\/mol|g|mol\/l|mol|mM|uM|µM|L|mL|kPa|atm|kJ\/mol|J\/mol|kJ\/kg|J\/kg|J\/\(kg[·*]?K\)|K|°C|C|N|J|kJ|W|V|A|Ω|ohm|Hz|nm|cm|mm|M|uF|µF|s\^-?1)\b/;
 
 const CHEMICAL_ARROW_REGEX = /(?:->|→|=>|⇌)/;
 const CHEMICAL_FORMULA_HINT = /\b(?:H2O|CO2|O2|N2|H2|NaOH|HCl|H2SO4|CH4|C6H12O6|NaCl|CaCO3|Fe2O3|Pb\(NO3\)2|Ca\(OH\)2|NH4Cl|H2O2|AgNO3|CuSO4)\b/i;
+
+const MODEL_SUB_MAP: Record<string, string> = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+  '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+};
+
+const MODEL_STOP_TOKENS = new Set([
+  '3d', 'model', 'and', 'of', 'the', 'ring', 'simplified', 'shells', 'orbitals',
+  'rays', 'fields', 'chamber', 'regions', 'site', 'complex', 'converging', 'optical',
+]);
+
+const GENERIC_SINGLE_MODEL_TOKENS = new Set([
+  'water', 'human', 'animal', 'plant', 'cell', 'cells', 'carbon', 'oxide', 'dioxide',
+  'acid', 'atom', 'double', 'helix', 'heart', 'brain', 'active', 'crystal', 'lattice',
+  'ionic', 'convex', 'lens', 'wave', 'fields', 'trajectory', 'apex',
+]);
+
+interface DerivedModelMatcher {
+  id: string;
+  subject: 'biology' | 'chemistry' | 'physics';
+  phrases: string[];
+  distinctiveTokens: string[];
+  contextualTokens: string[];
+  formulas: string[];
+}
+
+const EXPLORER_MODEL_MATCHERS: DerivedModelMatcher[] = SCIENCE_3D_MODEL_SUMMARIES.map((m) => {
+  const ascii = m.name.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) => MODEL_SUB_MAP[ch] ?? ch);
+  const parenMatches = Array.from(ascii.matchAll(/\(([^)]+)\)/g), (g) => g[1]);
+  const formulas = parenMatches
+    .flatMap((inner) => inner.split(/[^A-Za-z0-9]+/))
+    .filter((tok) => tok.length >= 3 && /[A-Z]/.test(tok) && (/\d/.test(tok) || /^[A-Z][a-z]/.test(tok)))
+    .map((tok) => tok.toLowerCase());
+
+  const cleanedBase = ascii
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/α-d-/gi, ' ')
+    .replace(/[^A-Za-z0-9\s]/g, ' ')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const words = cleanedBase.split(' ').filter((w) => w.length >= 3 && !MODEL_STOP_TOKENS.has(w));
+  const phrases: string[] = [];
+  if (cleanedBase.split(' ').length >= 2) {
+    phrases.push(cleanedBase);
+  }
+  for (let i = 0; i < words.length - 1; i++) {
+    phrases.push(`${words[i]} ${words[i + 1]}`);
+  }
+  if (/\bb-dna\b/i.test(ascii)) phrases.push('b-dna', 'dna');
+  if (/\bem wave\b|\b3d e & b\b/i.test(ascii)) phrases.push('em wave');
+
+  const distinctiveTokens = words.filter((w) => w.length >= 5 && !GENERIC_SINGLE_MODEL_TOKENS.has(w));
+  const contextualTokens = words.filter((w) => GENERIC_SINGLE_MODEL_TOKENS.has(w));
+
+  return {
+    id: m.id,
+    subject: m.subject,
+    phrases: Array.from(new Set(phrases)),
+    distinctiveTokens: Array.from(new Set(distinctiveTokens)),
+    contextualTokens: Array.from(new Set(contextualTokens)),
+    formulas: Array.from(new Set(formulas)),
+  };
+});
+
+function hasWordToken(text: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+}
+
+function matchSupportedExplorerModels(
+  expandedLower: string,
+  rawLower: string,
+): Array<{ id: string; subject: 'biology' | 'chemistry' | 'physics' }> {
+  const has3DOrModelContext = /\b(?:3d|model|explorer|molecule|structure|geometry|inspect|show|explore|view|visuali[sz]e)\b/i.test(
+    expandedLower,
+  );
+  const hits: Array<{ id: string; subject: 'biology' | 'chemistry' | 'physics' }> = [];
+
+  for (const m of EXPLORER_MODEL_MATCHERS) {
+    const matchedFormula = m.formulas.some((f) => hasWordToken(rawLower, f) || hasWordToken(expandedLower, f));
+    const matchedPhrase = m.phrases.some((p) => expandedLower.includes(p));
+    const matchedDistinctive = m.distinctiveTokens.some((t) => hasWordToken(expandedLower, t));
+    const matchedContextual =
+      has3DOrModelContext &&
+      /\b(?:3d\s+model|explorer|molecular\s+structure)\b/i.test(expandedLower) &&
+      m.contextualTokens.some((t) => hasWordToken(expandedLower, t));
+
+    if (matchedFormula || matchedPhrase || matchedDistinctive || matchedContextual) {
+      hits.push({ id: m.id, subject: m.subject });
+    }
+  }
+  return hits;
+}
 
 function scoreKeywords(text: string, terms: string[]): string[] {
   const hits: string[] = [];
@@ -123,10 +225,10 @@ const BIO_OR_GEOM_TRANSLATE_EXCLUSIONS =
   /\b(?:mrna|rna|codon|anticodon|ribosome|trna|polypeptide|amino\s+acid|protein\s+synthesis|axis|axes|vector|coordinate|coordinates|polygon|shape)\b/i;
 
 const UNSUPPORTED_IMAGE_ACTION_REGEX =
-  /\b(?:analyze|analyse|inspect|examine|read|interpret|scan|describe|identify|check|diagnose|classify)\b[^?.!]*\b(?:this|the\s+attached|the\s+uploaded|my)\s+(?:[a-z]+\s+)?(?:image|photo|picture|screenshot|diagram|figure|micrograph|slide|scan|chart|graph)\b/i;
+  /\b(?:analyze|analyse|inspect|examine|read|interpret|scan|describe|identify|check|diagnose|classify)\b[^?.!]*\b(?:this|the\s+attached|the\s+uploaded|my)\s+(?:[a-z0-9-]+\s+){0,3}(?:image|photo|picture|screenshot|diagram|figure|micrograph|slide|scan|chart|graph)\b/i;
 
 const UNSUPPORTED_IMAGE_QUESTION_REGEX =
-  /\b(?:what(?:'s| is)\s+(?:in|shown\s+in|on|depicted\s+in)|explain)\s+(?:this|the\s+attached|the\s+uploaded|my)\s+(?:[a-z]+\s+)?(?:image|photo|picture|screenshot|diagram|figure|micrograph|slide|scan)\b/i;
+  /\b(?:what(?:'s| is)\s+(?:in|shown\s+in|on|depicted\s+in)|explain)\s+(?:this|the\s+attached|the\s+uploaded|my)\s+(?:[a-z0-9-]+\s+){0,3}(?:image|photo|picture|screenshot|diagram|figure|micrograph|slide|scan)\b/i;
 
 const UNSUPPORTED_IMAGE_UPLOAD_REGEX =
   /\b(?:(?:attached|uploaded)\s+(?:image|photo|picture|screenshot|diagram|micrograph)|(?:in|from)\s+this\s+(?:image|photo|picture|screenshot|diagram|micrograph))\b/i;
@@ -181,11 +283,19 @@ export function classifyScienceScope(
   const chemHits = scoreKeywords(expanded, CHEMISTRY_TERMS);
   const physHits = scoreKeywords(expanded, PHYSICS_TERMS);
 
+  // Match supported 3D Explorer models directly from canonical metadata without assuming every "3D model" is chemistry
+  const modelHits = matchSupportedExplorerModels(expanded, trimmed.toLowerCase());
+  for (const mh of modelHits) {
+    if (mh.subject === 'biology') bioHits.push(`3d-model:${mh.id}`);
+    else if (mh.subject === 'chemistry') chemHits.push(`3d-model:${mh.id}`);
+    else physHits.push(`3d-model:${mh.id}`);
+  }
+
   if (CHEMICAL_ARROW_REGEX.test(trimmed)) chemHits.push('reaction-arrow');
   if (CHEMICAL_FORMULA_HINT.test(trimmed)) chemHits.push('chemical-formula');
   if (SCIENCE_UNIT_REGEX.test(trimmed)) {
-    if (/\b(?:mol|g\/mol|mol\/l|M|pH|atm|kPa|mL|L)\b/.test(trimmed)) chemHits.push('chem-unit');
-    if (/\b(?:m\/s|km\/h|N|J|W|V|A|Ω|ohm|Hz|cm|kg)\b/.test(trimmed)) physHits.push('phys-unit');
+    if (/\b(?:mol|g\/mol|mol\/l|M|mM|uM|µM|pH|pKa|atm|kPa|kJ\/mol|J\/mol|mL|L)\b/.test(trimmed)) chemHits.push('chem-unit');
+    if (/\b(?:m\/s|km\/h|N|J|kJ|J\/kg|kJ\/kg|W|V|A|Ω|ohm|Hz|cm|kg)\b/.test(trimmed)) physHits.push('phys-unit');
   }
 
   const totalScienceHits = bioHits.length + chemHits.length + physHits.length;

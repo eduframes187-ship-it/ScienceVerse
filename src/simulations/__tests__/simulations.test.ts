@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { balanceChemicalEquation, VERIFIED_REACTIONS } from '../reactionBalancer.ts';
@@ -11,6 +13,13 @@ import {
 } from '../physicsSimEngines.ts';
 import { analyzeEducationalCircuit } from '../circuitEngine.ts';
 import { ADVANCED_PATHWAYS } from '../pathways/pathwayCatalog.ts';
+import { PATHWAY_METADATA } from '../pathways/pathwayMetadata.ts';
+import {
+  buildPathwaySearchParams,
+  isValidPathwayRoute,
+  resolvePathwayUrlState,
+} from '../pathways/pathwayUrlState.ts';
+import { SEARCH_INDEX } from '../../data/searchIndex.ts';
 import { computePathwayExpansionProgress } from '../pathways/learning/pathwayTracker.ts';
 import {
   buildAtlasAssessmentSuite,
@@ -38,6 +47,10 @@ import {
   type CircuitWire,
   type PlacedCircuitComponent,
 } from '../circuits/freeCircuitSolver.ts';
+import {
+  TOOLBOX_ITEMS,
+  buildCircuitAnalysisSeries,
+} from '../circuits/circuitBuilderTypes.ts';
 import {
   GUIDED_OPTICS_EXPERIMENTS,
   simulateOpticsBench,
@@ -545,4 +558,164 @@ test('Scientific 3D Biology Pathway Atlas maps 39 canonical + 1 showcase = 40, e
   assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'Exploration Completed');
   st = recordAtlasAssessmentCompleted(st, 'glycolysis', 4, 5);
   assert.equal(getAtlasPathwayStatus(st, 'glycolysis'), 'Assessment Completed');
+});
+
+test('Phase 5 Subgroup 2B: Learning Pathways deep-link resolution for all 40 modules, preservation & search links', () => {
+  assert.equal(ADVANCED_PATHWAYS.length, 40);
+
+  // Every one of the 40 pathway IDs resolves cleanly and passes route validation
+  for (const pw of ADVANCED_PATHWAYS) {
+    const resolved = resolvePathwayUrlState(new URLSearchParams(`pathway=${pw.id}`), ADVANCED_PATHWAYS);
+    assert.equal(resolved.isRequestedValid, true);
+    assert.equal(resolved.pathway.id, pw.id);
+    assert.equal(isValidPathwayRoute(`/simulations/pathways?pathway=${pw.id}`, ADVANCED_PATHWAYS), true);
+
+    const searchEntry = SEARCH_INDEX.find((e) => e.id === `pw-${pw.id}`);
+    assert.equal(searchEntry?.route, `/simulations/pathways?pathway=${pw.id}`);
+  }
+
+  // Missing and invalid pathway params safely fall back to the flagship showcase entry
+  const missing = resolvePathwayUrlState(new URLSearchParams(''), ADVANCED_PATHWAYS);
+  assert.equal(missing.isRequestedValid, false);
+  assert.equal(missing.pathway.id, CELLULAR_RESPIRATION_PATHWAY.id);
+
+  const invalid = resolvePathwayUrlState(new URLSearchParams('pathway=does-not-exist'), ADVANCED_PATHWAYS);
+  assert.equal(invalid.isRequestedValid, false);
+  assert.equal(invalid.pathway.id, CELLULAR_RESPIRATION_PATHWAY.id);
+  assert.equal(isValidPathwayRoute('/simulations/pathways?pathway=does-not-exist', ADVANCED_PATHWAYS), false);
+  assert.equal(isValidPathwayRoute('/simulations/pathways?pathway=krebs-3d&bad=1', ADVANCED_PATHWAYS), false);
+
+  // Unrelated query parameters are preserved when building pathway URLs
+  const built = buildPathwaySearchParams({
+    existingParams: new URLSearchParams('utm_source=lesson&pathway=glycolysis-3d'),
+    pathwayId: 'calvin-3d',
+    pathways: ADVANCED_PATHWAYS,
+  });
+  assert.equal(built.get('utm_source'), 'lesson');
+  assert.equal(built.get('pathway'), 'calvin-3d');
+});
+
+test('Phase 5 Subgroup 3B-2: PATHWAY_METADATA parity with ADVANCED_PATHWAYS & decoupled Search/AI imports', () => {
+  assert.equal(PATHWAY_METADATA.length, 40);
+  assert.equal(PATHWAY_METADATA.length, ADVANCED_PATHWAYS.length);
+
+  const metaIds = new Set(PATHWAY_METADATA.map((m) => m.id));
+  assert.equal(metaIds.size, PATHWAY_METADATA.length, 'Duplicate pathway metadata IDs detected');
+
+  for (const full of ADVANCED_PATHWAYS) {
+    const matches = PATHWAY_METADATA.filter((m) => m.id === full.id);
+    assert.equal(matches.length, 1, `Expected exactly one metadata entry for pathway ${full.id}`);
+    const meta = matches[0];
+    assert.equal(meta.catalogNumber, full.catalogNumber);
+    assert.equal(meta.name, full.name);
+    assert.equal(meta.category, full.category);
+    assert.equal(meta.overallEquation, full.overallEquation);
+    assert.equal(meta.biologicalImportance, full.biologicalImportance);
+    assert.equal(meta.simplificationScope, full.simplificationScope);
+    assert.equal(meta.stageCount, full.stages.length);
+    assert.equal(meta.reactionCount, full.reactions.length);
+    assert.deepEqual(
+      meta.stages,
+      full.stages.map((s) => ({ name: s.name, summary: s.summary })),
+    );
+    assert.deepEqual(
+      meta.enzymeNames,
+      full.enzymes.map((e) => e.name),
+    );
+    assert.deepEqual(
+      meta.metabolites,
+      full.metabolites.map((m) => ({ name: m.name, ...(m.formula ? { formula: m.formula } : {}) })),
+    );
+    assert.equal(isValidPathwayRoute(`/simulations/pathways?pathway=${meta.id}`, PATHWAY_METADATA), true);
+  }
+
+  assert.equal(isValidPathwayRoute('/simulations/pathways?pathway=nonexistent-pathway', PATHWAY_METADATA), false);
+
+  const rootDir = path.resolve(import.meta.dirname, '..', '..', '..');
+  for (const relPath of [
+    'src/simulations/pathways/pathwayMetadata.ts',
+    'src/data/searchIndex.ts',
+    'src/ai/engine/knowledgeRetriever.ts',
+  ]) {
+    const src = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
+    assert.doesNotMatch(
+      src,
+      /\bimport\b[^\n]*(?:pathwayCatalog|cellularRespirationData|simulations\/pathways\/data)/,
+      `${relPath} must use pathwayMetadata instead of heavyweight pathway datasets`,
+    );
+  }
+});
+
+test('Phase 5 Subgroup 3C-5: Pathway Explorer & Circuit Builder modular extraction, Recharts lazy isolation & regression contracts', () => {
+  const rootDir = path.resolve(import.meta.dirname, '..', '..', '..');
+
+  // 1. Pathway Explorer extracted components + mobile overflow safeguards
+  const pathwayFiles = [
+    'src/simulations/PathwayExplorerPage.tsx',
+    'src/simulations/pathways/components/PathwayAtlasHeaderSection.tsx',
+    'src/simulations/pathways/components/PathwayStagePanel.tsx',
+    'src/simulations/pathways/components/PathwayInspectorSidebar.tsx',
+    'src/simulations/pathways/components/PathwayLearningDetailsSection.tsx',
+  ];
+  for (const relPath of pathwayFiles) {
+    const abs = path.join(rootDir, relPath);
+    assert.equal(fs.existsSync(abs), true, `Missing Pathway Explorer module: ${relPath}`);
+  }
+  const headerSrc = fs.readFileSync(
+    path.join(rootDir, 'src/simulations/pathways/components/PathwayAtlasHeaderSection.tsx'),
+    'utf8',
+  );
+  const stageSrc = fs.readFileSync(
+    path.join(rootDir, 'src/simulations/pathways/components/PathwayStagePanel.tsx'),
+    'utf8',
+  );
+  assert.match(headerSrc, /\bmin-w-0\b/);
+  assert.match(headerSrc, /\bbreak-words\b/);
+  assert.match(stageSrc, /\bmin-w-0\b/);
+  assert.match(stageSrc, /\boverflow-x-auto\b/);
+
+  // 2. Circuit Builder modular extraction + Recharts lazy boundary verification
+  assert.equal(TOOLBOX_ITEMS.length, 16);
+  const nonChartCircuitFiles = [
+    'src/simulations/CircuitBuilderPage.tsx',
+    'src/simulations/circuits/circuitBuilderTypes.ts',
+    'src/simulations/circuits/CircuitBuilderHeader.tsx',
+    'src/simulations/circuits/CircuitToolboxSidebar.tsx',
+    'src/simulations/circuits/CircuitWorkspaceControls.tsx',
+    'src/simulations/circuits/CircuitResultsPanel.tsx',
+  ];
+  for (const relPath of nonChartCircuitFiles) {
+    const abs = path.join(rootDir, relPath);
+    assert.equal(fs.existsSync(abs), true, `Missing Circuit Builder module: ${relPath}`);
+    const src = fs.readFileSync(abs, 'utf8');
+    assert.doesNotMatch(src, /from\s+['"]recharts['"]/, `${relPath} must not import recharts eagerly`);
+  }
+
+  const resultsPanelSrc = fs.readFileSync(
+    path.join(rootDir, 'src/simulations/circuits/CircuitResultsPanel.tsx'),
+    'utf8',
+  );
+  assert.match(resultsPanelSrc, /lazy\(\s*\(\)\s*=>\s*import\(['"]\.\/CircuitAnalysisCharts['"]\)/);
+  assert.match(resultsPanelSrc, /<Suspense\b/);
+  assert.match(resultsPanelSrc, /AnalysisChartsErrorBoundary/);
+
+  const lazyChartSrc = fs.readFileSync(
+    path.join(rootDir, 'src/simulations/circuits/CircuitAnalysisCharts.tsx'),
+    'utf8',
+  );
+  assert.match(lazyChartSrc, /from\s+['"]recharts['"]/);
+
+  // 3. Analysis transient/steady-state math parity check
+  const rcPreset = FREE_LAB_EXPERIMENTS.find((e) => e.id === 'guided-rc');
+  assert.ok(rcPreset);
+  const rcSolved = solveFreePlacementCircuit({
+    components: rcPreset.components,
+    wires: rcPreset.wires,
+    elapsedSeconds: 0.5,
+  });
+  const series = buildCircuitAnalysisSeries(rcPreset.components, rcSolved.totalSourceCurrentA);
+  assert.equal(series.length, 11);
+  assert.equal(series[0].t, 0);
+  assert.equal(series[0].vC, 0);
+  assert.ok(series[10].vC > series[1].vC);
 });

@@ -1,5 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
-import { Eye, FlaskConical, Flame, Gauge, Microscope, ShieldAlert } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Eye, FlaskConical, Flame, Gauge, Microscope, ShieldAlert, type LucideIcon } from 'lucide-react';
+import {
+  buildVirtualLabSearchParams,
+  resolveVirtualLabState,
+  VIRTUAL_LAB_DEFINITIONS,
+  type VirtualLabId,
+} from './labUrlState';
 import { MicroscopeLabPanel } from './biology/MicroscopeLabPanel';
 import { TitrationLabPanel } from './chemistry/TitrationLabPanel';
 import { Badge } from '../components/Badge';
@@ -15,10 +22,37 @@ const OpticsLabPage = lazy(() =>
   import('../simulations/OpticsLabPage').then((m) => ({ default: m.OpticsLabPage })),
 );
 
-type LabTab = 'biology' | 'chemistry' | 'reactions' | 'physics' | 'optics';
+const LAB_ICONS: Record<VirtualLabId, LucideIcon> = {
+  biology: Microscope,
+  chemistry: FlaskConical,
+  reactions: Flame,
+  physics: Gauge,
+  optics: Eye,
+};
 
 export function VirtualLabsPage() {
-  const [tab, setTab] = useState<LabTab>('biology');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const resolvedLabState = resolveVirtualLabState(searchParams);
+  const urlLabKey = resolvedLabState.isRequestedValid ? resolvedLabState.labId : '';
+  const [tab, setTab] = useState<VirtualLabId>(resolvedLabState.labId);
+  const [prevLabKey, setPrevLabKey] = useState<string>(urlLabKey);
+
+  if (urlLabKey !== prevLabKey) {
+    setPrevLabKey(urlLabKey);
+    setTab(resolvedLabState.labId);
+  }
+
+  const handleSelectLab = (nextLab: VirtualLabId) => {
+    setTab(nextLab);
+    setPrevLabKey(nextLab);
+    const nextParams = buildVirtualLabSearchParams({
+      existingParams: searchParams,
+      labId: nextLab,
+    });
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
@@ -49,23 +83,15 @@ export function VirtualLabsPage() {
 
       {/* Lab Selector Tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Select virtual laboratory">
-        {(
-          [
-            { id: 'biology', label: '1. Biology Microscope Lab', icon: Microscope },
-            { id: 'chemistry', label: '2. Chemistry Titration Lab', icon: FlaskConical },
-            { id: 'reactions', label: '3. 3D Chemical Reaction Lab', icon: Flame },
-            { id: 'physics', label: '4. DC Circuit Builder', icon: Gauge },
-            { id: 'optics', label: '5. 3D Optics Laboratory', icon: Eye },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
+        {VIRTUAL_LAB_DEFINITIONS.map((item) => {
+          const Icon = LAB_ICONS[item.id];
           return (
             <button
               key={item.id}
               type="button"
               role="tab"
               aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
+              onClick={() => handleSelectLab(item.id)}
               className={cn(
                 'inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-colors',
                 tab === item.id

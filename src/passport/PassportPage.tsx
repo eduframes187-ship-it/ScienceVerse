@@ -19,7 +19,7 @@ import {
   toggleStreaksPreference,
   type SciencePassportState,
 } from './passportStore';
-import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
+import { SCIENCE_3D_MODEL_SUMMARIES } from '../visualisations/models3dMetadata';
 import { Badge } from '../components/Badge';
 import { cn } from '../utils/cn';
 
@@ -89,7 +89,7 @@ export function PassportPage() {
           {[
             {
               label: '3D Models Explored',
-              value: `${passport.exploredModelIds.length} / ${SCIENCE_3D_MODELS.length}`,
+              value: `${passport.exploredModelIds.length} / ${SCIENCE_3D_MODEL_SUMMARIES.length}`,
               bg: 'bg-[#EFECE3] border-[#78977D]/55 dark:bg-[#262E2A] dark:border-[#78977D]/35',
               icon: Box,
               to: '/explorer-3d',

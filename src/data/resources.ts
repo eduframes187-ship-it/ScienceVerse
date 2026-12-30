@@ -1,4 +1,5 @@
 import type { StudyResource, ToolModule } from '../types/science';
+import { CALCULATOR_COUNTS } from '../calculators/counts.ts';
 
 export const FEATURED_TOOLS: ToolModule[] = [
   {
@@ -18,10 +19,14 @@ export const FEATURED_TOOLS: ToolModule[] = [
     subject: 'interdisciplinary',
     kind: 'Computation Engine',
     description:
-      '37 verified calculators spanning Biology, Chemistry, and Physics with SI units, input validation, and step-by-step solutions.',
+      `${CALCULATOR_COUNTS.total} verified calculators spanning Biology, Chemistry, and Physics with SI units, input validation, and step-by-step solutions.`,
     route: '/tools/calculators',
     status: 'Live in V2.0',
-    highlights: ['6 Biology Calculators', '11 Chemistry Calculators', '20 Physics Calculators'],
+    highlights: [
+      `${CALCULATOR_COUNTS.biology} Biology Calculators`,
+      `${CALCULATOR_COUNTS.chemistry} Chemistry Calculators`,
+      `${CALCULATOR_COUNTS.physics} Physics Calculators`,
+    ],
   },
   {
     id: '3d-science-explorer-tool',

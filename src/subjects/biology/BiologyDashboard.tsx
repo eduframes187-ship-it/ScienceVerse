@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom';
 import { Microscope, Workflow } from 'lucide-react';
 import { BIOLOGY_CATEGORIES, SUBJECT_META } from '../../data/subjects';
-import { BIOLOGY_CALCULATORS } from '../../calculators';
-import { TOPICS } from '../../data/topics';
+import { BIOLOGY_CALCULATOR_SUMMARIES } from '../../calculators/calculatorMetadata';
+import { TOPIC_SUMMARIES } from '../../data/topicSummaries';
 import { SubjectDashboardTemplate } from '../../components/SubjectDashboardTemplate';
 import { Badge } from '../../components/Badge';
 
 export function BiologyDashboard() {
-  const biologyTopics = TOPICS.filter((t) => t.subject === 'biology');
+  const biologyTopics = TOPIC_SUMMARIES.filter((t) => t.subject === 'biology');
 
   return (
     <SubjectDashboardTemplate
       meta={SUBJECT_META.biology}
       categories={BIOLOGY_CATEGORIES}
       topics={biologyTopics}
-      calculators={BIOLOGY_CALCULATORS}
+      calculators={BIOLOGY_CALCULATOR_SUMMARIES}
       sidebarFooter={
         <div className="space-y-2 text-xs text-[#525960] dark:text-[#ABA599]">
           <p className="font-semibold text-[#242A30] dark:text-[#EAE6DC]">Quick Biology Links</p>

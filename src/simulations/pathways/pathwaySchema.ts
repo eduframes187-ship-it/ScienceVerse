@@ -191,6 +191,31 @@ export interface PathwayCameraViews {
   molecular: { pos: [number, number, number]; target: [number, number, number] };
 }
 
+export interface PathwayStageSummary {
+  name: string;
+  summary: string;
+}
+
+export interface PathwayMetaboliteTerm {
+  name: string;
+  formula?: string;
+}
+
+export interface PathwayMetadata {
+  id: string;
+  catalogNumber: number;
+  name: string;
+  category: PathwayCategory;
+  overallEquation: string;
+  biologicalImportance: string;
+  simplificationScope: string;
+  stageCount: number;
+  reactionCount: number;
+  stages: PathwayStageSummary[];
+  enzymeNames: string[];
+  metabolites: PathwayMetaboliteTerm[];
+}
+
 export interface PathwayDefinition {
   id: string;
   catalogNumber: number; // 1–39 canonical pathways (0 for integrated Cellular Respiration showcase)

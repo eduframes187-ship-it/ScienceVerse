@@ -15,6 +15,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import { recordTopicCompleted } from '../passport/passportStore';
 import { Badge } from '../components/Badge';
 import { BookmarkButton } from '../components/BookmarkButton';
+import { MathFormula } from '../components/MathFormula';
 import { TopicDiagram } from '../components/TopicDiagram';
 import { cn } from '../utils/cn';
 
@@ -104,6 +105,25 @@ export function TopicPage() {
       </header>
 
       <div className="mt-8 space-y-8">
+        {/* Prerequisites (when specified) */}
+        {topic.prerequisites && topic.prerequisites.length > 0 && (
+          <section className="rounded-2xl border border-[#C8C3B8] bg-[#E8E4DA] p-5 dark:border-[#3D464E] dark:bg-[#1E2328]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#385362] dark:text-[#9BB4C2]">
+              Prerequisites
+            </h2>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {topic.prerequisites.map((pre) => (
+                <li
+                  key={pre}
+                  className="rounded-full border border-[#C8C3B8] bg-[#EFECE3] px-3 py-1 text-xs font-medium text-[#242A30] dark:border-[#3D464E] dark:bg-[#242A30] dark:text-[#EAE6DC]"
+                >
+                  {pre}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Learning Objectives */}
         <section className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
           <h2 className="text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">Learning Objectives</h2>
@@ -151,7 +171,13 @@ export function TopicPage() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#525960] dark:text-[#ABA599]">
                     {eq.label}
                   </p>
-                  <p className="mt-2 font-mono text-sm font-bold text-[#385362] dark:text-[#9BB4C2]">{eq.formula}</p>
+                  {eq.formulaTex ? (
+                    <div className="mt-2 overflow-x-auto text-sm font-bold text-[#385362] dark:text-[#9BB4C2]">
+                      <MathFormula tex={eq.formulaTex} />
+                    </div>
+                  ) : (
+                    <p className="mt-2 font-mono text-sm font-bold text-[#385362] dark:text-[#9BB4C2]">{eq.formula}</p>
+                  )}
                   <p className="mt-1 text-xs text-[#525960] dark:text-[#ABA599]">Units: {eq.units}</p>
                   {eq.note && <p className="mt-2 text-xs text-[#464D53] dark:text-[#C5BFB3]">{eq.note}</p>}
                 </div>
@@ -172,6 +198,70 @@ export function TopicPage() {
             ))}
           </dl>
         </section>
+
+        {/* Worked Examples */}
+        {topic.workedExamples && topic.workedExamples.length > 0 && (
+          <section className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
+            <h2 className="text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">Worked Examples</h2>
+            <div className="mt-4 space-y-4">
+              {topic.workedExamples.map((ex) => (
+                <div
+                  key={ex.title}
+                  className="rounded-xl border border-[#C8C3B8] bg-[#E8E4DA] p-4 dark:border-[#3D464E] dark:bg-[#1E2328]"
+                >
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#385362] dark:text-[#9BB4C2]">
+                    {ex.title}
+                  </p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#242A30] dark:text-[#EAE6DC]">{ex.problem}</p>
+                  <ol className="mt-2.5 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-[#464D53] dark:text-[#C5BFB3]">
+                    {ex.steps.map((st, sIdx) => (
+                      <li key={sIdx}>{st}</li>
+                    ))}
+                  </ol>
+                  <p className="mt-3 rounded-lg border border-[#78977D]/45 bg-[#DFE7DF] px-3 py-1.5 text-xs font-bold text-[#2A3B2D] dark:bg-[#29362E] dark:text-[#C4D9C7]">
+                    Answer: {ex.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Real-World Applications & Common Misconceptions */}
+        {((topic.realWorldApplications && topic.realWorldApplications.length > 0) ||
+          (topic.commonMisconceptions && topic.commonMisconceptions.length > 0)) && (
+          <div className="grid gap-6 md:grid-cols-2">
+            {topic.realWorldApplications && topic.realWorldApplications.length > 0 && (
+              <section className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
+                <h2 className="text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">Real-World Applications</h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#464D53] dark:text-[#C5BFB3]">
+                  {topic.realWorldApplications.map((app) => (
+                    <li key={app}>{app}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {topic.commonMisconceptions && topic.commonMisconceptions.length > 0 && (
+              <section className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
+                <h2 className="text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">Common Misconceptions</h2>
+                <div className="mt-3 space-y-3">
+                  {topic.commonMisconceptions.map((mc) => (
+                    <div
+                      key={mc.myth}
+                      className="rounded-xl border border-[#D9D2C5] bg-[#E8E4DA] p-3 text-xs dark:border-[#3D464E] dark:bg-[#1E2328]"
+                    >
+                      <p className="font-semibold text-[#6E3E26] dark:text-[#D49F96]">Misconception: {mc.myth}</p>
+                      <p className="mt-1 text-[#3A4046] dark:text-[#C5BFB3]">
+                        <strong>Scientific Reality:</strong> {mc.reality}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
 
         {/* Key Takeaways & Model Scope */}
         <section className="rounded-2xl border border-[#C8C3B8] bg-[#EFECE3] p-6 dark:border-[#3D464E] dark:bg-[#242A30]">
@@ -273,6 +363,32 @@ export function TopicPage() {
                   Retry Check
                 </button>
               )}
+            </div>
+          </section>
+        )}
+
+        {/* Related Interactive Tools, 3D Models & Labs */}
+        {topic.relatedResources && topic.relatedResources.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-lg font-bold text-[#242A30] dark:text-[#EAE6DC]">
+              Interactive Labs, 3D Models &amp; Calculators
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {topic.relatedResources.map((res) => (
+                <Link
+                  key={res.route + res.title}
+                  to={res.route}
+                  className="flex items-center justify-between rounded-xl border border-[#78977D]/45 bg-[#E1E6DF] p-4 transition-colors hover:border-[#78977D] dark:border-[#3D464E] dark:bg-[#262E2A]"
+                >
+                  <div>
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#3A5A3E] dark:text-[#9BB59F]">
+                      {res.kind}
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#242A30] dark:text-[#EAE6DC]">{res.title}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#78977D]" />
+                </Link>
+              ))}
             </div>
           </section>
         )}

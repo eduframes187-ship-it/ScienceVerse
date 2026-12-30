@@ -12,8 +12,8 @@ SCIENCEVERSE is an interactive, open-access science education platform focused o
 - Interactive scientific illustrations and learning experiences.
 
 ### 2. Scientific Tools and Calculators
-- 37 scientific calculators across Biology, Chemistry, and Physics.
-- SI units, mathematical equations, input validation, and step-by-step derivations.
+- **42 verified scientific calculators** across Biology (`6`), Chemistry (`15`), and Physics (`21`), including dedicated multi-mode calculators for Heat & Thermal Energy, Buffer pH, Chemical Equilibrium, Electrochemistry, and Chemical Kinetics.
+- SI units, unit conversions, dynamic KaTeX mathematical equations, input validation, stated model assumptions, and step-by-step derivations.
 - Interactive 118-element Periodic Table.
 
 ### 3. 3D Science Explorer
@@ -33,9 +33,11 @@ SCIENCEVERSE is an interactive, open-access science education platform focused o
 - Physics electrical circuit laboratory.
 - Educational experiments with simulated readings clearly identified.
 
-### 6. Science Passport
-- Dedicated Science Passport experience.
-- A space for tracking and exploring science learning.
+### 6. Learning, Revision & ScienceVerse AI
+- **25 Structured Curriculum Lessons** across Biology (`9`), Chemistry (`8`), and Physics (`8`) with interactive SVG diagrams, key equations, and check quizzes.
+- **Smart Revision (`/revision`):** `36` spaced-repetition active-recall flashcards, mistake tracking, and saved questions.
+- **Science Passport (`/passport`):** Local progress tracking across completed topics, explored 3D models, lab logs, Daily Discovery challenges, and optional study streaks.
+- **Ask ScienceVerse AI:** Offline Biology, Chemistry, and Physics assistant backed by local retrieval, deterministic solver integration, KaTeX formatting, IndexedDB conversation history, browser voice input/output, and preview-only image attachment handling (no external LLM/vision/translation APIs).
 
 ## Technology Stack
 

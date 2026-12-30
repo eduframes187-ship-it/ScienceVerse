@@ -1,13 +1,14 @@
 import type { SearchEntry } from '../types/science';
-import { BIOLOGY_CATEGORIES, CHEMISTRY_CATEGORIES, PHYSICS_CATEGORIES } from './subjects';
-import { TOPICS } from './topics';
-import { FEATURED_TOOLS, RECENT_RESOURCES } from './resources';
-import { ALL_CALCULATORS } from '../calculators';
-import { SCIENCE_3D_MODELS } from '../visualisations/models3d';
-import { ADVANCED_PATHWAYS } from '../simulations/pathways/pathwayCatalog';
+import { BIOLOGY_CATEGORIES, CHEMISTRY_CATEGORIES, PHYSICS_CATEGORIES } from './subjects.ts';
+import { TOPIC_SUMMARIES } from './topicSummaries.ts';
+import { TOPIC_SEARCH_TERMS } from './topicSearchMetadata.ts';
+import { FEATURED_TOOLS, RECENT_RESOURCES } from './resources.ts';
+import { ALL_CALCULATOR_SUMMARIES } from '../calculators/calculatorMetadata.ts';
+import { SCIENCE_3D_MODEL_SUMMARIES } from '../visualisations/models3dMetadata.ts';
+import { PATHWAY_METADATA } from '../simulations/pathways/pathwayMetadata.ts';
 
 export const SEARCH_INDEX: SearchEntry[] = [
-  ...TOPICS.map((topic) => ({
+  ...TOPIC_SUMMARIES.map((topic) => ({
     id: `topic-${topic.id}`,
     title: topic.title,
     subtitle: `${topic.categoryName} · ${topic.readingMinutes} min read`,
@@ -18,7 +19,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
       topic.title,
       topic.categoryName,
       topic.summary,
-      ...topic.keyDefinitions.map((d) => d.term),
+      ...(TOPIC_SEARCH_TERMS[topic.id] ?? []),
     ].join(' '),
   })),
   ...[...BIOLOGY_CATEGORIES, ...CHEMISTRY_CATEGORIES, ...PHYSICS_CATEGORIES].map((cat) => ({
@@ -39,14 +40,14 @@ export const SEARCH_INDEX: SearchEntry[] = [
     route: tool.route,
     keywords: [tool.name, tool.description, tool.kind, ...tool.highlights].join(' '),
   })),
-  ...ALL_CALCULATORS.map((calc) => ({
+  ...ALL_CALCULATOR_SUMMARIES.map((calc) => ({
     id: `calc-${calc.id}`,
     title: calc.name,
     subtitle: `${calc.subject.charAt(0).toUpperCase() + calc.subject.slice(1)} Calculator · ${calc.category}`,
     subject: calc.subject,
     kind: 'Tool' as const,
     route: `/tools/calculators?subject=${calc.subject}&calc=${calc.id}`,
-    keywords: [calc.name, calc.category, calc.description, ...calc.variables.map((v) => v.meaning)].join(' '),
+    keywords: [calc.name, calc.category, calc.description, ...calc.variableMeanings].join(' '),
   })),
   ...RECENT_RESOURCES.map((res) => ({
     id: `res-${res.id}`,
@@ -108,7 +109,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     subtitle: 'Prepared slide inspection, field-of-view & magnification lab',
     subject: 'biology',
     kind: 'Experiment',
-    route: '/labs',
+    route: '/labs?lab=biology',
     keywords: 'microscope cell slide magnification fov biology lab experiment',
   },
   {
@@ -117,7 +118,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     subtitle: 'Burette, pipette, pH curve & phenolphthalein endpoint lab',
     subject: 'chemistry',
     kind: 'Experiment',
-    route: '/labs',
+    route: '/labs?lab=chemistry',
     keywords: 'titration acid base burette pipette ph indicator neutralization experiment',
   },
   {
@@ -126,7 +127,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     subtitle: 'Series/parallel resistance, ammeter, voltmeter & switch experiment',
     subject: 'physics',
     kind: 'Experiment',
-    route: '/labs',
+    route: '/labs?lab=physics',
     keywords: 'circuit ammeter voltmeter series parallel switch resistor experiment',
   },
   {
@@ -138,7 +139,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     route: '/passport',
     keywords: 'science passport achievements badges daily discovery challenge streak',
   },
-  ...SCIENCE_3D_MODELS.map((model) => ({
+  ...SCIENCE_3D_MODEL_SUMMARIES.map((model) => ({
     id: `m3d-${model.id}`,
     title: `3D Model: ${model.name}`,
     subtitle: `${model.category} · ${model.formulaOrSubtitle}`,
@@ -147,14 +148,14 @@ export const SEARCH_INDEX: SearchEntry[] = [
     route: `/explorer-3d?model=${model.id}`,
     keywords: `${model.name} ${model.category} ${model.formulaOrSubtitle} ${model.description} 3d model`,
   })),
-  ...ADVANCED_PATHWAYS.map((pw) => ({
+  ...PATHWAY_METADATA.map((pw) => ({
     id: `pw-${pw.id}`,
     title: `Pathway: ${pw.name}`,
-    subtitle: `${pw.category} · ${pw.stages.length} stages · ${pw.reactions.length} reactions`,
+    subtitle: `${pw.category} · ${pw.stageCount} stages · ${pw.reactionCount} reactions`,
     subject: 'biology' as const,
     kind: 'Pathway' as const,
-    route: '/simulations/pathways',
-    keywords: `${pw.name} ${pw.category} ${pw.overallEquation} ${pw.enzymes.map((e) => e.name).join(' ')} ${pw.metabolites.map((m) => m.name).join(' ')} pathway`,
+    route: `/simulations/pathways?pathway=${pw.id}`,
+    keywords: `${pw.name} ${pw.category} ${pw.overallEquation} ${pw.enzymeNames.join(' ')} ${pw.metabolites.map((m) => m.name).join(' ')} pathway`,
   })),
 ];
 
